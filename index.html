@@ -114,9 +114,20 @@ footer{text-align:center;color:#8591a1;font-size:12px;margin-top:18px}
   <div class="note hidden" id="answerNote">正确答案已显示，正在朗读俄语发音。</div>
  </div>
  <div class="actions" id="judge">
-  <button class="good" id="yes">我认为认识 · 显示答案</button>
+  <button class="good" id="yes">我认为我认识 · 显示答案</button>
   <button class="bad" id="no">我不认识 · 显示答案</button>
  </div>
+ <section class="confirm-panel hidden" id="confirmPanel" aria-live="polite">
+  <div class="confirm-question" id="confirmQuestion">看过正确答案后，你现在真的记住了吗？</div>
+  <div class="confirm-context" id="confirmContext">请根据现在的记忆情况重新判断。</div>
+  <div class="actions" id="confirmChoices">
+   <button class="good" id="confirmYes">现在记住了 · 下一题</button>
+   <button class="bad" id="confirmNo">还没记住 · 下一题</button>
+  </div>
+  <div class="actions hidden" id="nextOnly">
+   <button class="primary" id="confirmNext">下一题</button>
+  </div>
+ </section>
  <div class="row hidden" id="audioControls" style="margin-top:9px">
   <button class="primary" id="speak">🔊 再读一遍</button>
   <button class="soft" id="slow">🐢 慢速读</button>
@@ -129,14 +140,6 @@ footer{text-align:center;color:#8591a1;font-size:12px;margin-top:18px}
   </div>
   <button class="soft" type="button" id="previewVoice">试听所选声音</button>
  </div>
- <section class="confirm-panel hidden" id="confirmPanel" aria-live="polite">
-  <div class="confirm-question">看过正确答案后，你现在真的记住了吗？</div>
-  <div class="confirm-context" id="confirmContext">请根据现在的记忆情况重新判断。</div>
-  <div class="actions">
-   <button class="good" id="confirmYes">现在记住了 · 下一题</button>
-   <button class="bad" id="confirmNo">还没记住 · 下一题</button>
-  </div>
- </section>
  <button class="soft full hidden" id="explain" style="margin-top:9px">📖 翻译与语法解释</button>
  <div id="feedback" aria-live="polite">点击认识或不认识，查看答案并听俄语发音。</div>
 </section>
@@ -432,8 +435,10 @@ function renderQuestion(){
  $("answer").classList.add("hidden");$("answerNote").classList.add("hidden");
  $("judge").classList.remove("hidden");$("audioControls").classList.add("hidden");
  $("confirmPanel").classList.add("hidden");
+ $("confirmChoices").classList.remove("hidden");$("nextOnly").classList.add("hidden");
+ $("confirmQuestion").textContent="看过正确答案后，你现在真的记住了吗？";
  $("explain").classList.add("hidden");
- $("feedback").textContent="选择认识或不认识，查看正确答案并听发音。";
+ $("feedback").textContent="公布答案前：A = 我认为我认识，D = 我不认识；公布答案后按页面显示的确认按钮继续。";
  updateProgress();
 }
 function updateProgress(){
@@ -558,16 +563,34 @@ function mark(remembered){
  const dir=$("direction").value;
  $("answer").textContent=dir==="zh-ru"?w.ru:w.zh;
  $("answer").classList.remove("hidden");$("answerNote").classList.remove("hidden");
- $("answerNote").textContent="正确答案已显示。请看清答案、听一遍发音，再确认自己现在是否记住。";
+ $("answerNote").textContent="正确答案已显示。请看清答案并听一遍俄语发音。";
+ $("judge").classList.add("hidden");
  $("audioControls").classList.remove("hidden");
  $("confirmPanel").classList.remove("hidden");
- $("confirmContext").textContent=`你刚才的初步选择是「${remembered?"我认为认识":"我不确定"}」。这一步不会计入成绩；看过正确答案后，请重新判断。`;
  $("explain").classList.remove("hidden");
- $("feedback").textContent="正在显示正确答案并播放俄语发音；听完后请再次确认。";
- updateProgress();speak(.88);
+
+ if(remembered){
+  // A1: show the answer first, then let the learner make the final B1/B2 decision.
+  $("confirmQuestion").textContent="看过正确答案后，你现在真的记住了吗？";
+  $("confirmContext").textContent="请重新判断：现在记住了，还是仍然不熟悉？";
+  $("confirmChoices").classList.remove("hidden");
+  $("nextOnly").classList.add("hidden");
+  $("feedback").textContent="正确答案已显示并开始朗读；请在下方确认现在是否记住。";
+ }else{
+  // A2: immediately record as not remembered and add to the weak-word review queue.
+  // Only a single B3 button remains visible after the answer is revealed.
+  $("confirmQuestion").textContent="已自动加入薄弱词复习";
+  $("confirmContext").textContent="你选择了「我不认识」。系统已将这个单词计入不熟悉词库并提高后续复习频率。";
+  $("confirmChoices").classList.add("hidden");
+  $("nextOnly").classList.remove("hidden");
+  recordOutcome(false);
+  $("feedback").textContent="已记录为不熟悉词；听完发音后点击「下一题」继续。";
+ }
+ updateProgress();
+ speak(.88);
 }
-function confirmOutcome(remembered){
- if(!revealed||outcomeRecorded||!current)return;
+function recordOutcome(remembered){
+ if(outcomeRecorded||!current)return;
  outcomeRecorded=true;
  const w=current;
  w.seenCount=(w.seenCount||0)+1;
@@ -584,12 +607,20 @@ function confirmOutcome(remembered){
   const add=Math.min(4,Math.ceil(w.wrongStreak/2));
   insertReviewCopies(w.id,add);
  }
- saveState();renderLessonProgress();
+ saveState();renderLessonProgress();updateProgress();
+}
+function confirmOutcome(remembered){
+ if(!revealed||outcomeRecorded||!current)return;
+ recordOutcome(remembered);
  $("confirmPanel").classList.add("hidden");
  $("feedback").textContent=remembered
   ?"已记录：你现在记住了。系统已降低这个单词的复习权重。"
   :"已记录：你还没记住。系统会提高这个单词之后的出现频率。";
- updateProgress();
+ nextQuestion();
+}
+function advanceAfterA2(){
+ if(!revealed||initialGuess!==false||!outcomeRecorded)return;
+ $("confirmPanel").classList.add("hidden");
  nextQuestion();
 }
 function nextQuestion(){
@@ -619,6 +650,31 @@ $("yes").addEventListener("click",()=>mark(true));
 $("no").addEventListener("click",()=>mark(false));
 $("confirmYes").addEventListener("click",()=>confirmOutcome(true));
 $("confirmNo").addEventListener("click",()=>confirmOutcome(false));
+$("confirmNext").addEventListener("click",advanceAfterA2);
+
+// Desktop keyboard shortcuts. A/D never intercept text entry, and touch-only
+// devices are unaffected because the handler responds only to physical keydown.
+function isTypingTarget(target){
+ if(!target)return false;
+ const tag=(target.tagName||"").toLowerCase();
+ return target.isContentEditable || tag==="textarea" ||
+  (tag==="input" && !["button","checkbox","radio","file","submit","reset"].includes((target.type||"text").toLowerCase()));
+}
+window.addEventListener("keydown",e=>{
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||isTypingTarget(e.target))return;
+ const key=e.code==="KeyA"?"a":e.code==="KeyD"?"d":"";
+ if(!key)return;
+ if($("game").classList.contains("hidden"))return;
+ e.preventDefault();
+ if(!revealed){
+  mark(key==="a");
+ }else if(initialGuess===true&&!outcomeRecorded){
+  confirmOutcome(key==="a");
+ }else if(initialGuess===false&&outcomeRecorded){
+  // After A2 only B3 exists, so either A or D advances to the next question.
+  advanceAfterA2();
+ }
+},true);
 $("voiceSelect").addEventListener("change",()=>{
  const chosen=availableRussianVoices.find(v=>voiceKey(v)===$("voiceSelect").value)||null;
  ruVoice=chosen;
