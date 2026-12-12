@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2459d3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="俄语记忆">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>俄语智能记忆系统｜iPhone / iPad 版</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202630;background:#f3f5f8}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{padding-top:max(12px,env(safe-area-inset-top));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(34px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent;}
+button,select,input{font-size:16px;touch-action:manipulation;-webkit-appearance:none;appearance:none;}
+button{min-height:48px;} .actions button{min-height:58px;padding:13px 10px;} select{min-height:48px;width:100%;}
+button:focus-visible,select:focus-visible{outline:3px solid #8bb2ff;outline-offset:2px;}
+@media(max-width:540px){body{padding:calc(8px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom));}.panel,.detail-panel{border-radius:16px;}.actions{gap:8px;}.actions button{font-size:15px;min-height:60px;}.lesson-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}.lesson-btn{min-height:58px;padding:9px 3px;}.voice-picker{padding:11px;}.detail-link{min-height:44px;}}
+@media(display-mode:standalone){body{padding-top:max(12px,env(safe-area-inset-top));}}
+
+*{box-sizing:border-box}body{margin:0;padding:20px 13px 42px}main{max-width:850px;margin:auto}
+header{text-align:center;margin:8px 0 20px}h1{font-size:clamp(24px,5vw,34px);margin:0 0 8px}
+.sub{color:#657184;font-size:14px;line-height:1.5}
+.panel{background:#fff;border:1px solid #e1e6ed;border-radius:19px;padding:18px;margin:13px 0;box-shadow:0 5px 18px #17243a08}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+label{font-size:13px;color:#667386;display:block;margin-bottom:6px}
+input,select,textarea,button{font:inherit;border:1px solid #d7dee8;border-radius:11px;padding:11px;background:white;color:#202630;max-width:100%}
+input[type=file]{width:100%;font-size:13px}input[type=checkbox]{flex:0 0 auto;width:18px;height:18px}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#2459d3;border-color:#2459d3;color:white}button.good{background:#e9f7ef;border-color:#c6e9d2;color:#176b3b}
+button.bad{background:#fff0ef;border-color:#f0d0cd;color:#a52d27}button.soft{background:#f1f4f7}
+button.warn{background:#fff6e7;border-color:#f0dfbc;color:#80520d}
+button.full{width:100%}
+.voice-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end;margin:12px 0 8px;padding:12px;background:#f7f9fc;border:1px solid #e3e9f1;border-radius:13px}
+.voice-picker select{width:100%}
+.voice-picker .voice-caption{font-size:12px;color:#6b7788;line-height:1.5;margin-top:5px}
+.voice-picker button{white-space:nowrap}
+@media(max-width:540px){.voice-picker{grid-template-columns:1fr}.voice-picker button{width:100%}}
+.progress{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden;margin:10px 0 7px}
+.bar{height:100%;background:#208454;width:0;transition:width .2s}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#667386;font-size:13px}
+.card{min-height:225px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#f7f9fc;border-radius:16px;padding:23px;margin:15px 0}
+.eyebrow{font-size:13px;color:#738095;margin-bottom:15px}.prompt{font-size:clamp(30px,7vw,48px);font-weight:760;line-height:1.35;overflow-wrap:anywhere}
+.answer{font-size:clamp(26px,6vw,39px);font-weight:750;color:#167345;margin-top:20px;overflow-wrap:anywhere}
+.note,.small{font-size:12px;color:#6c7889;line-height:1.55}.note{margin-top:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{min-height:51px}
+.hidden{display:none!important}#feedback{min-height:22px;text-align:center;color:#687587;font-size:13px;margin:9px 0}
+#done{text-align:center}#done h2{font-size:28px}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#eef2f7;color:#536174;font-size:12px}
+details summary{cursor:pointer;font-weight:700}
+footer{text-align:center;color:#8591a1;font-size:12px;margin-top:18px}
+@media(max-width:540px){body{padding:10px 8px 30px}.panel{padding:14px}.pair{grid-template-columns:22px minmax(80px,1fr) minmax(105px,1.3fr) 32px;gap:5px}.pair input[type=text]{font-size:12px;padding:8px}.card{min-height:200px}.row.mobile-stack{display:grid;grid-template-columns:1fr 1fr}}
+
+.confirm-panel{border:1px solid #cbd8ea;background:#f7f9fd;border-radius:15px;padding:14px;margin:12px 0}
+.confirm-question{font-size:17px;font-weight:750;text-align:center;line-height:1.5}
+.confirm-context{font-size:13px;color:#647080;text-align:center;margin:6px 0 12px;line-height:1.5}
+.detail-panel{border:1px solid #dce4ee;background:#fff;border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 5px 18px #17243a08}
+.detail-top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.detail-title{font-size:clamp(28px,6vw,40px);font-weight:780;line-height:1.2;overflow-wrap:anywhere;margin:4px 0}
+.detail-meaning{font-size:17px;font-weight:650;color:#177345;margin:8px 0 13px}
+.detail-block{padding:13px;background:#f7f9fc;border-radius:13px;margin:10px 0}
+.detail-label{font-size:12px;color:#718096;font-weight:700;margin-bottom:6px}
+.detail-copy{font-size:14px;line-height:1.65;white-space:pre-wrap}
+.detail-tags{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.detail-link-list{display:flex;gap:8px;flex-wrap:wrap}
+.detail-link{border:1px solid #cdd9ec;background:#f2f6fd;color:#2459a8;padding:8px 11px;border-radius:999px;font-size:13px}
+.detail-link small{display:block;color:#64748b;font-size:10px;font-weight:500}
+.example-ru{font-size:20px;font-weight:700;line-height:1.5;margin:5px 0}
+.example-zh{font-size:14px;color:#536174;margin:8px 0}
+@media(max-width:540px){.detail-panel{padding:14px}.detail-editor .two{grid-template-columns:1fr}.wordrow{align-items:flex-start}.wordrow span:first-child{max-width:65%;overflow-wrap:anywhere}}
+
+
+
+.lesson-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}.lesson-btn{padding:10px 4px;line-height:1.4;font-size:13px;text-align:center}.lesson-btn strong{display:block;font-size:15px}.lesson-btn small{display:block;color:#647080;font-weight:500;font-size:11px}.lesson-btn.active{border-color:#2459d3;background:#eaf0ff;color:#204caf;box-shadow:0 0 0 1px #2459d3}.lesson-btn.complete:not(.active){border-color:#a9d7bd;background:#f0f9f3}.lesson-btn:disabled{opacity:.57;background:#f4f5f7}.lesson-btn:focus-visible{outline:2px solid #2459d3;outline-offset:2px}@media(max-width:540px){.lesson-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🇷🇺 俄语智能记忆系统</h1>
+<div class="sub">15课固定教材 · 按课解锁 · 旧词穿插复习 · iPhone 触屏适配 · 俄语语音</div></header>
+
+<section class="panel" id="lessonPanel">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">课程进度</h2><span class="pill" id="unlockedText"></span></div>
+ <div id="lessonGrid" class="lesson-grid"></div>
+ <div class="small" id="lessonStatus"></div>
+ <div class="row" style="margin-top:10px"><button class="soft" id="restartLesson">重新随机本课</button><button class="primary" id="nextLesson" disabled>解锁并进入下一课</button></div>
+</section>
+<section class="panel">
+ <div class="row mobile-stack">
+  <div><label for="direction">练习方向</label>
+   <select id="direction"><option value="zh-ru">中文 → 俄语</option><option value="ru-zh">俄语 → 中文</option></select>
+  </div>
+  <div><label>出题方式</label><div class="pill" style="padding:11px 12px">随机新词 + 已学弱项</div></div>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="stats">
+  <span id="progressText">准备开始</span>
+  <span>本轮认识 <b id="known">0</b> · 不熟悉 <b id="missed">0</b></span>
+ </div>
+</section>
+
+<section class="panel" id="game">
+ <div class="row" style="justify-content:space-between">
+  <h2 style="margin:0">单词测试</h2>
+  <span class="pill" id="deckInfo">第1课</span>
+ </div>
+ <div class="card">
+  <div class="eyebrow" id="eyebrow">请回忆对应的俄语单词</div>
+  <div class="prompt" id="prompt">妈妈</div>
+  <div class="answer hidden" id="answer"></div>
+  <div class="note hidden" id="answerNote">正确答案已显示，正在朗读俄语发音。</div>
+ </div>
+ <div class="actions" id="judge">
+  <button class="good" id="yes">我认为认识 · 显示答案</button>
+  <button class="bad" id="no">我不认识 · 显示答案</button>
+ </div>
+ <div class="row hidden" id="audioControls" style="margin-top:9px">
+  <button class="primary" id="speak">🔊 再读一遍</button>
+  <button class="soft" id="slow">🐢 慢速读</button>
+ </div>
+ <div class="voice-picker">
+  <div>
+   <label for="voiceSelect">俄语朗读声音（本设备可用的 ru-RU 语音）</label>
+   <select id="voiceSelect"><option value="">正在读取俄语语音……</option></select>
+   <div class="voice-caption" id="voiceDescription">选择 iPhone 当前提供的俄语声音；单词、语法卡和例句都会使用这里选中的声音。</div>
+  </div>
+  <button class="soft" type="button" id="previewVoice">试听所选声音</button>
+ </div>
+ <section class="confirm-panel hidden" id="confirmPanel" aria-live="polite">
+  <div class="confirm-question">看过正确答案后，你现在真的记住了吗？</div>
+  <div class="confirm-context" id="confirmContext">请根据现在的记忆情况重新判断。</div>
+  <div class="actions">
+   <button class="good" id="confirmYes">现在记住了 · 下一题</button>
+   <button class="bad" id="confirmNo">还没记住 · 下一题</button>
+  </div>
+ </section>
+ <button class="soft full hidden" id="explain" style="margin-top:9px">📖 翻译与语法解释</button>
+ <div id="feedback" aria-live="polite">点击认识或不认识，查看答案并听俄语发音。</div>
+</section>
+
+<section class="detail-panel hidden" id="detailPanel">
+ <div class="detail-top">
+  <button class="soft" id="detailBack">← 返回</button>
+  <span class="pill" id="detailKind">单词解释卡</span>
+ </div>
+ <div class="detail-title" id="detailTitle">мама</div>
+ <div class="detail-meaning" id="detailMeaning">妈妈；母亲</div>
+ <div class="detail-tags" id="detailTags"></div>
+ <div class="detail-block">
+  <div class="detail-label">词性、性别与语法说明</div>
+  <div class="detail-copy" id="detailGrammar"></div>
+ </div>
+ <div class="detail-block">
+  <div class="detail-label">相关词形 / 语法变化（点击可打开独立解释卡）</div>
+  <div class="detail-link-list" id="detailRelated"></div>
+ </div>
+ <div class="detail-block">
+  <div class="detail-label">简单例句</div>
+  <div class="example-ru" id="detailExampleRu"></div>
+  <div class="example-zh" id="detailExampleZh"></div>
+  <button class="primary" id="exampleSpeak">🔊 朗读俄语例句</button>
+  <div class="small" id="exampleAudioStatus"></div>
+ </div>
+</section>
+
+<section class="panel hidden" id="done">
+ <h2>🎉 本轮完成！</h2>
+ <p>认识：<b id="finalKnown">0</b>　·　需要加强：<b id="finalMissed">0</b></p>
+ <p class="small" id="finishNote"></p>
+ <div class="row"><button class="soft" id="restart">再练本课</button><button class="primary" id="doneNext" disabled>进入下一课</button></div>
+</section>
+
+<section class="panel">
+ <h2>学习记录与使用说明</h2>
+ <div class="small">课程从第1课依次解锁。当前课所有词至少完成一次二次确认后可解锁下一课；已学过且仍不熟悉的更早课程词条随机穿插。未来课程未学词不参与测试。复习权重随最终确认变化，每轮重复次数有限，避免一直答错无法结束。俄语语音由 Edge 提供。课程原词表固定，备份只恢复学习进度，不修改词库。</div>
+ <div class="row" style="margin-top:12px"><button class="soft" id="exportBtn">备份学习记录</button><button class="soft" id="importBtn">恢复学习记录</button><input id="importFile" class="hidden" type="file" accept=".json,application/json"></div>
+ <p class="small" id="storageStatus" role="status"></p>
+ <details style="margin-top:12px"><summary>📱 iPhone / iPad 安装到主屏幕</summary><div class="small" style="margin-top:9px;line-height:1.8">请先通过 HTTPS 网站地址在 Safari 打开本游戏。点击 Safari 的分享按钮，再选择“添加到主屏幕”，然后点击“添加”。之后可以像 App 一样从主屏幕打开。若从 ChatGPT 下载的是 HTML 文件，不能直接当作已安装的主屏幕 App；需要先把配套网页包部署到 HTTPS 静态网站。</div></details>
+<p class="small">初始44词保留原语法卡；其余词的解释以教材标记、释义和已列词形为准，缺少完整语法或真实语境例句时明确提示。</p>
+</section>
+<footer>俄语教材第1–15课 · 1,085条固定词汇记录 · 推荐使用 iPhone Safari、iPad Safari 或桌面 Edge</footer>
+</main>
+
+<script>
+const COURSE_DATA = [{"id":"L1-1","lesson":1,"section":"单词","ru":"а","zh":"[连] 而，可是"},{"id":"L1-2","lesson":1,"section":"单词","ru":"и","zh":"[连] 和，还有"},{"id":"L1-3","lesson":1,"section":"单词","ru":"у","zh":"[前]（二格）属于……的；（表处所）在……旁边"},{"id":"L1-4","lesson":1,"section":"单词","ru":"мама","zh":"妈妈"},{"id":"L1-5","lesson":1,"section":"单词","ru":"мы","zh":"我们"},{"id":"L1-6","lesson":1,"section":"单词","ru":"ум","zh":"智慧"},{"id":"L1-7","lesson":1,"section":"单词","ru":"на","zh":"[前]（四格）往……上；（六格）在……上"},{"id":"L1-8","lesson":1,"section":"单词","ru":"но","zh":"[连] 但是"},{"id":"L1-9","lesson":1,"section":"单词","ru":"он","zh":"[代] 他；它"},{"id":"L1-10","lesson":1,"section":"单词","ru":"папа","zh":"爸爸"},{"id":"L1-11","lesson":1,"section":"单词","ru":"по","zh":"[前]（三格）沿着……；每逢"},{"id":"L1-12","lesson":1,"section":"单词","ru":"бом","zh":"[拟声]（钟声）"},{"id":"L1-13","lesson":1,"section":"单词","ru":"бум","zh":"热闹；热潮"},{"id":"L1-14","lesson":1,"section":"单词","ru":"бон","zh":"（流送木材的）栏木浮栅"},{"id":"L1-15","lesson":1,"section":"单词","ru":"вы","zh":"[代] 你们；您"},{"id":"L1-16","lesson":1,"section":"单词","ru":"вон","zh":"[语气] 那就是"},{"id":"L1-17","lesson":1,"section":"单词","ru":"ты","zh":"[代] 你"},{"id":"L1-18","lesson":1,"section":"单词","ru":"та","zh":"[代，阴性] 那，那个"},{"id":"L1-19","lesson":1,"section":"单词","ru":"то","zh":"[代，中性] 那，那个"},{"id":"L1-20","lesson":1,"section":"单词","ru":"там","zh":"[副] 在那里"},{"id":"L1-21","lesson":1,"section":"单词","ru":"тут","zh":"[副] 在这里"},{"id":"L1-22","lesson":1,"section":"单词","ru":"том","zh":"卷；册"},{"id":"L1-23","lesson":1,"section":"单词","ru":"тон","zh":"音；调"},{"id":"L1-24","lesson":1,"section":"单词","ru":"вот","zh":"[语气] 这就是"},{"id":"L1-25","lesson":1,"section":"单词","ru":"да","zh":"[语气] 是；是的"},{"id":"L1-26","lesson":1,"section":"单词","ru":"до","zh":"[前]（二格）到，至，距（表示空间和时间距离的长短）"},{"id":"L1-27","lesson":1,"section":"单词","ru":"дом","zh":"房子"},{"id":"L1-28","lesson":1,"section":"单词","ru":"дым","zh":"烟"},{"id":"L1-29","lesson":1,"section":"单词","ru":"дам","zh":"（我）给"},{"id":"L1-30","lesson":1,"section":"单词","ru":"иду́","zh":"（我）步行去"},{"id":"L1-31","lesson":1,"section":"单词","ru":"два","zh":"[数] 两个"},{"id":"L1-32","lesson":1,"section":"单词","ru":"лом","zh":"铁棍；铁针"},{"id":"L1-33","lesson":1,"section":"单词","ru":"мол","zh":"[语气，用作插入语]（据某人）说"},{"id":"L1-34","lesson":1,"section":"单词","ru":"мул","zh":"马骡"},{"id":"L1-35","lesson":1,"section":"单词","ru":"мыл","zh":"洗（мыть 的过去时）"},{"id":"L1-36","lesson":1,"section":"单词","ru":"был","zh":"有；在；到；去（быть 的过去时）"},{"id":"L1-37","lesson":1,"section":"单词","ru":"алло","zh":"[感] 喂（打电话用语）"},{"id":"L1-38","lesson":1,"section":"单词","ru":"ла́мпа","zh":"灯"},{"id":"L1-39","lesson":1,"section":"单词","ru":"она́","zh":"[代] 她；它"},{"id":"L1-40","lesson":1,"section":"单词","ru":"фо́то","zh":"照片"},{"id":"L1-41","lesson":1,"section":"单词","ru":"вода́","zh":"水"},{"id":"L1-42","lesson":1,"section":"单词","ru":"э́то","zh":"这；这是"},{"id":"L1-43","lesson":1,"section":"单词","ru":"луна́","zh":"月亮"},{"id":"L1-44","lesson":1,"section":"单词","ru":"до́ма","zh":"[副] 在家里"},{"id":"L2-1","lesson":2,"section":"单词","ru":"как","zh":"[副] 如何，怎样"},{"id":"L2-2","lesson":2,"section":"单词","ru":"лук","zh":"葱"},{"id":"L2-3","lesson":2,"section":"单词","ru":"ко́мната","zh":"房间"},{"id":"L2-4","lesson":2,"section":"单词","ru":"окно́","zh":"窗户"},{"id":"L2-5","lesson":2,"section":"单词","ru":"кот","zh":"公猫"},{"id":"L2-6","lesson":2,"section":"单词","ru":"молоко́","zh":"牛奶"},{"id":"L2-7","lesson":2,"section":"单词","ru":"кто","zh":"[代] 谁"},{"id":"L2-8","lesson":2,"section":"单词","ru":"банк","zh":"银行"},{"id":"L2-9","lesson":2,"section":"单词","ru":"бу́ква","zh":"字母"},{"id":"L2-10","lesson":2,"section":"单词","ru":"мно́го","zh":"[副] 很多"},{"id":"L2-11","lesson":2,"section":"单词","ru":"ма́ло","zh":"[副] 很少"},{"id":"L2-12","lesson":2,"section":"单词","ru":"когда́","zh":"[副] 什么时候"},{"id":"L2-13","lesson":2,"section":"单词","ru":"хо́лодно","zh":"[副] 冷"},{"id":"L2-14","lesson":2,"section":"单词","ru":"пло́хо","zh":"[副] 不好；坏"},{"id":"L2-15","lesson":2,"section":"单词","ru":"пого́да","zh":"天气"},{"id":"L2-16","lesson":2,"section":"单词","ru":"бар","zh":"酒吧"},{"id":"L2-17","lesson":2,"section":"单词","ru":"пар","zh":"蒸汽"},{"id":"L2-18","lesson":2,"section":"单词","ru":"дар","zh":"礼物；恩赐"},{"id":"L2-19","lesson":2,"section":"单词","ru":"тар","zh":"塔尔琴（外高加索的一种民间拨弦乐器）"},{"id":"L2-20","lesson":2,"section":"单词","ru":"парк","zh":"公园"},{"id":"L2-21","lesson":2,"section":"单词","ru":"ры́ба","zh":"鱼"},{"id":"L2-22","lesson":2,"section":"单词","ru":"уро́к","zh":"课；功课"},{"id":"L2-23","lesson":2,"section":"单词","ru":"брат","zh":"兄弟"},{"id":"L2-24","lesson":2,"section":"单词","ru":"торт","zh":"蛋糕"},{"id":"L2-25","lesson":2,"section":"单词","ru":"ка́рта","zh":"地图"},{"id":"L2-26","lesson":2,"section":"单词","ru":"гру́ппа","zh":"一群；一组"},{"id":"L2-27","lesson":2,"section":"单词","ru":"у́тром","zh":"[副]（在）早晨"},{"id":"L2-28","lesson":2,"section":"单词","ru":"клуб","zh":"俱乐部"},{"id":"L2-29","lesson":2,"section":"单词","ru":"друг","zh":"朋友"},{"id":"L2-30","lesson":2,"section":"单词","ru":"го́род","zh":"城市"},{"id":"L2-31","lesson":2,"section":"单词","ru":"страна́","zh":"国家"},{"id":"L2-32","lesson":2,"section":"单词","ru":"звук","zh":"声音"},{"id":"L2-33","lesson":2,"section":"单词","ru":"за́втра","zh":"[副] 明天"},{"id":"L2-34","lesson":2,"section":"单词","ru":"му́ха","zh":"苍蝇"},{"id":"L2-35","lesson":2,"section":"单词","ru":"сын","zh":"儿子"},{"id":"L2-36","lesson":2,"section":"单词","ru":"сок","zh":"果汁"},{"id":"L2-37","lesson":2,"section":"单词","ru":"суп","zh":"汤"},{"id":"L2-38","lesson":2,"section":"单词","ru":"сыр","zh":"奶酪"},{"id":"L2-39","lesson":2,"section":"单词","ru":"стол","zh":"桌子"},{"id":"L2-40","lesson":2,"section":"单词","ru":"стул","zh":"椅子"},{"id":"L2-41","lesson":2,"section":"单词","ru":"сло́во","zh":"单词"},{"id":"L2-42","lesson":2,"section":"单词","ru":"су́мка","zh":"书包"},{"id":"L2-43","lesson":2,"section":"单词","ru":"заво́д","zh":"工厂"},{"id":"L2-44","lesson":2,"section":"单词","ru":"расска́з","zh":"故事；短篇小说"},{"id":"L2-45","lesson":2,"section":"单词","ru":"авто́бус","zh":"公共汽车"},{"id":"L2-46","lesson":2,"section":"单词","ru":"оно́","zh":"[代] 它"},{"id":"L2-47","lesson":2,"section":"单词","ru":"подру́га","zh":"女友"},{"id":"L2-48","lesson":2,"section":"单词","ru":"соба́ка","zh":"狗"},{"id":"L2-49","lesson":2,"section":"单词","ru":"зову́т（как зову́т）","zh":"叫（叫什么名字）"},{"id":"L2-50","lesson":2,"section":"单词","ru":"мину́та","zh":"分钟（мину́ту 是其第四格形式，意思是“请稍等”）"},{"id":"L2-51","lesson":2,"section":"单词","ru":"спаси́бо","zh":"[语气] 谢谢"},{"id":"L2-52","lesson":2,"section":"单词","ru":"за́втрак","zh":"早饭"},{"id":"L3-1","lesson":3,"section":"单词","ru":"шар","zh":"球"},{"id":"L3-2","lesson":3,"section":"单词","ru":"жар","zh":"热；热气"},{"id":"L3-3","lesson":3,"section":"单词","ru":"шор","zh":"肖氏硬度计"},{"id":"L3-4","lesson":3,"section":"单词","ru":"жор","zh":"（鱼类产卵后）复原营养期"},{"id":"L3-5","lesson":3,"section":"单词","ru":"жир","zh":"油（脂）；脂肪"},{"id":"L3-6","lesson":3,"section":"单词","ru":"наш (наша, наше, наши)","zh":"[代] 我们的"},{"id":"L3-7","lesson":3,"section":"单词","ru":"ваш (ваша, ваше, ваши)","zh":"[代] 你们的；您的"},{"id":"L3-8","lesson":3,"section":"单词","ru":"сто","zh":"[数] 一百"},{"id":"L3-9","lesson":3,"section":"单词","ru":"хорошо","zh":"[副] 好"},{"id":"L3-10","lesson":3,"section":"单词","ru":"журнал","zh":"杂志"},{"id":"L3-11","lesson":3,"section":"单词","ru":"жду (я)","zh":"（我）等"},{"id":"L3-12","lesson":3,"section":"单词","ru":"шарф","zh":"长围巾"},{"id":"L3-13","lesson":3,"section":"单词","ru":"шкаф","zh":"柜子"},{"id":"L3-14","lesson":3,"section":"单词","ru":"школа","zh":"（中、小）学校"},{"id":"L3-15","lesson":3,"section":"单词","ru":"шапка","zh":"帽子"},{"id":"L3-16","lesson":3,"section":"单词","ru":"машина","zh":"汽车；轿车；机器"},{"id":"L3-17","lesson":3,"section":"单词","ru":"карандаш","zh":"铅笔"},{"id":"L3-18","lesson":3,"section":"单词","ru":"нож","zh":"刀"},{"id":"L3-19","lesson":3,"section":"单词","ru":"ложка","zh":"匙；勺子"},{"id":"L3-20","lesson":3,"section":"单词","ru":"жарко","zh":"热"},{"id":"L3-21","lesson":3,"section":"单词","ru":"сад","zh":"花园"},{"id":"L3-22","lesson":3,"section":"单词","ru":"тоже","zh":"[副] 也；同样地"},{"id":"L3-23","lesson":3,"section":"单词","ru":"мой (моя, моё, мои)","zh":"[代] 我的"},{"id":"L3-24","lesson":3,"section":"单词","ru":"дай","zh":"[命]（请）给……"},{"id":"L3-25","lesson":3,"section":"单词","ru":"стой","zh":"[命]（请）站住"},{"id":"L3-26","lesson":3,"section":"单词","ru":"май","zh":"五月"},{"id":"L3-27","lesson":3,"section":"单词","ru":"я","zh":"[代] 我"},{"id":"L3-28","lesson":3,"section":"单词","ru":"твой (твоя, твоё, твои)","zh":"[代] 你的"},{"id":"L3-29","lesson":3,"section":"单词","ru":"ёж","zh":"刺猬"},{"id":"L3-30","lesson":3,"section":"单词","ru":"яблоко","zh":"苹果"},{"id":"L3-31","lesson":3,"section":"单词","ru":"можно","zh":"[副] 可以"},{"id":"L3-32","lesson":3,"section":"单词","ru":"пожалуйста","zh":"[语气] 请；不要客气"},{"id":"L3-33","lesson":3,"section":"单词","ru":"деканат","zh":"系主任办公室；系领导"},{"id":"L3-34","lesson":3,"section":"单词","ru":"бабушка","zh":"祖母"},{"id":"L3-35","lesson":3,"section":"单词","ru":"правда","zh":"真话；[插] 的确，确实"},{"id":"L3-36","lesson":3,"section":"单词","ru":"зонт","zh":"伞"},{"id":"L3-37","lesson":3,"section":"单词","ru":"игра́","zh":"游戏；比赛"},{"id":"L3-38","lesson":3,"section":"单词","ru":"класс","zh":"年级；班"},{"id":"L3-39","lesson":3,"section":"单词","ru":"его","zh":"[代] 他（它）的"},{"id":"L3-40","lesson":3,"section":"单词","ru":"её","zh":"[代] 她（它）的"},{"id":"L3-41","lesson":3,"section":"单词","ru":"их","zh":"[代] 他们（它们）的；她们的"},{"id":"L3-42","lesson":3,"section":"单词","ru":"здравствуй(-те)","zh":"[感][命] 你（您）、你们好"},{"id":"L3-43","lesson":3,"section":"单词","ru":"До свидания!","zh":"再见！"},{"id":"L3-44","lesson":3,"section":"单词","ru":"Как дела?","zh":"近来怎么样？"},{"id":"L3-45","lesson":3,"section":"单词","ru":"программист","zh":"程序设计员"},{"id":"L3-46","lesson":3,"section":"单词","ru":"знать","zh":"[未] 知道"},{"id":"L3-47","lesson":3,"section":"单词","ru":"никто","zh":"[代] 谁也（不）；一个人也（没有）"},{"id":"L3-48","lesson":3,"section":"单词","ru":"позвоните","zh":"[命] 请叫……"},{"id":"L3-49","lesson":3,"section":"单词","ru":"привет","zh":"你好"},{"id":"L3-50","lesson":3,"section":"单词","ru":"пока","zh":"[叹] 回头见；[副] 暂时"},{"id":"L3-51","lesson":3,"section":"单词","ru":"нормально","zh":"[副] 正常地；（口）挺好地"},{"id":"L3-52","lesson":3,"section":"单词","ru":"сигарета","zh":"香烟"},{"id":"L3-53","lesson":3,"section":"人名","ru":"Юра","zh":"尤拉（男）"},{"id":"L3-54","lesson":3,"section":"人名","ru":"Илья","zh":"伊里亚（男）"},{"id":"L3-55","lesson":3,"section":"人名","ru":"Дарья","zh":"达里娅（女）"},{"id":"L3-56","lesson":3,"section":"人名","ru":"Игорь","zh":"伊戈尔（男）"},{"id":"L3-57","lesson":3,"section":"人名","ru":"Саша","zh":"萨沙"},{"id":"L3-58","lesson":3,"section":"人名","ru":"Джон","zh":"约翰（男）"},{"id":"L3-59","lesson":3,"section":"人名","ru":"Клара","zh":"克拉拉（女）"},{"id":"L3-60","lesson":3,"section":"人名","ru":"Том","zh":"汤姆（男）"},{"id":"L3-61","lesson":3,"section":"人名","ru":"Ольга","zh":"奥尔加（女）"},{"id":"L3-62","lesson":3,"section":"人名","ru":"Мария","zh":"玛丽亚（女）"},{"id":"L3-63","lesson":3,"section":"人名","ru":"Марина","zh":"马林娜（女）"},{"id":"L3-64","lesson":3,"section":"人名","ru":"Олег Меньшиков","zh":"奥列格·梅尼什科夫（演员）"},{"id":"L3-65","lesson":3,"section":"人名","ru":"Алсу","zh":"阿尔苏（歌手）"},{"id":"L3-66","lesson":3,"section":"人名","ru":"Анна Курникова","zh":"安娜·库尔尼科娃（网球运动员）"},{"id":"L3-67","lesson":3,"section":"人名","ru":"Николай Басков","zh":"尼古拉·巴斯科夫（歌手）"},{"id":"L3-68","lesson":3,"section":"地名","ru":"Китай","zh":"中国"},{"id":"L3-69","lesson":3,"section":"地名","ru":"Пекин","zh":"北京"},{"id":"L3-70","lesson":3,"section":"地名","ru":"Россия","zh":"俄罗斯"},{"id":"L3-71","lesson":3,"section":"地名","ru":"Санкт-Петербург","zh":"圣彼得堡"},{"id":"L3-72","lesson":3,"section":"地名","ru":"Арбат","zh":"阿尔巴特街"},{"id":"L3-73","lesson":3,"section":"地名","ru":"Третьяковская галерея","zh":"特列季亚科夫美术馆"},{"id":"L4-1","lesson":4,"section":"单词","ru":"нос","zh":"鼻子"},{"id":"L4-2","lesson":4,"section":"单词","ru":"остановка","zh":"汽车站"},{"id":"L4-3","lesson":4,"section":"单词","ru":"ем","zh":"（我）吃"},{"id":"L4-4","lesson":4,"section":"单词","ru":"мать","zh":"母亲"},{"id":"L4-5","lesson":4,"section":"单词","ru":"где","zh":"[副] 在哪里；在什么地方"},{"id":"L4-6","lesson":4,"section":"单词","ru":"нет","zh":"[语气] 不；不是；不对（否定回答）"},{"id":"L4-7","lesson":4,"section":"单词","ru":"днём","zh":"[副] 在白天"},{"id":"L4-8","lesson":4,"section":"单词","ru":"тётя","zh":"姨；婶；姑"},{"id":"L4-9","lesson":4,"section":"单词","ru":"дядя","zh":"叔；伯；舅；姑父"},{"id":"L4-10","lesson":4,"section":"单词","ru":"студент","zh":"男大学生"},{"id":"L4-11","lesson":4,"section":"单词","ru":"студентка","zh":"女大学生"},{"id":"L4-12","lesson":4,"section":"单词","ru":"аптека","zh":"药房"},{"id":"L4-13","lesson":4,"section":"单词","ru":"институт","zh":"学院"},{"id":"L4-14","lesson":4,"section":"单词","ru":"книга","zh":"书"},{"id":"L4-15","lesson":4,"section":"单词","ru":"рис","zh":"米；米饭"},{"id":"L4-16","lesson":4,"section":"单词","ru":"лист","zh":"张；页"},{"id":"L4-17","lesson":4,"section":"单词","ru":"здесь","zh":"[副] 这里"},{"id":"L4-18","lesson":4,"section":"单词","ru":"имя","zh":"名字"},{"id":"L4-19","lesson":4,"section":"单词","ru":"место","zh":"地方"},{"id":"L4-20","lesson":4,"section":"单词","ru":"летом","zh":"[副]（在）夏天"},{"id":"L4-21","lesson":4,"section":"单词","ru":"словарь","zh":"[阳] 词典"},{"id":"L4-22","lesson":4,"section":"单词","ru":"письмо","zh":"信"},{"id":"L4-23","lesson":4,"section":"单词","ru":"зимой","zh":"[副]（在）冬天"},{"id":"L4-24","lesson":4,"section":"单词","ru":"газета","zh":"报纸"},{"id":"L4-25","lesson":4,"section":"单词","ru":"магазин","zh":"商店"},{"id":"L4-26","lesson":4,"section":"单词","ru":"экскурсия","zh":"游览；参观"},{"id":"L4-27","lesson":4,"section":"单词","ru":"поликлиника","zh":"门诊部"},{"id":"L4-28","lesson":4,"section":"单词","ru":"жена","zh":"妻子"},{"id":"L4-29","lesson":4,"section":"单词","ru":"инженер","zh":"工程师"},{"id":"L4-30","lesson":4,"section":"单词","ru":"этаж","zh":"（楼）层"},{"id":"L4-31","lesson":4,"section":"单词","ru":"адрес","zh":"地址"},{"id":"L4-32","lesson":4,"section":"单词","ru":"музей","zh":"博物馆"},{"id":"L4-33","lesson":4,"section":"单词","ru":"метро","zh":"地铁"},{"id":"L4-34","lesson":4,"section":"单词","ru":"театр","zh":"剧院；戏剧"},{"id":"L4-35","lesson":4,"section":"单词","ru":"сестра","zh":"姐妹"},{"id":"L4-36","lesson":4,"section":"单词","ru":"семья","zh":"家庭"},{"id":"L4-37","lesson":4,"section":"单词","ru":"тетрадь","zh":"[阴] 练习本"},{"id":"L4-38","lesson":4,"section":"单词","ru":"тепло","zh":"[副] 温暖地"},{"id":"L4-39","lesson":4,"section":"单词","ru":"осенью","zh":"[副]（在）秋天"},{"id":"L4-40","lesson":4,"section":"单词","ru":"сегодня","zh":"[副] 今天"},{"id":"L4-41","lesson":4,"section":"单词","ru":"извините","zh":"[命] 请原谅"},{"id":"L4-42","lesson":4,"section":"单词","ru":"преподаватель","zh":"[阳]（大学）老师"},{"id":"L4-43","lesson":4,"section":"单词","ru":"скажи (скажите)","zh":"[命] 请（您）说；请问"},{"id":"L4-44","lesson":4,"section":"单词","ru":"супермаркет","zh":"超市"},{"id":"L4-45","lesson":4,"section":"单词","ru":"аудитория","zh":"（大学的）教室"},{"id":"L4-46","lesson":4,"section":"单词","ru":"дедушка","zh":"爷爷"},{"id":"L4-47","lesson":4,"section":"单词","ru":"песня","zh":"歌；歌曲"},{"id":"L4-48","lesson":4,"section":"单词","ru":"море","zh":"大海"},{"id":"L4-49","lesson":4,"section":"单词","ru":"упражнение","zh":"练习"},{"id":"L4-50","lesson":4,"section":"单词","ru":"покажите","zh":"[命] 请把……给看；请出示"},{"id":"L4-51","lesson":4,"section":"单词","ru":"дайте","zh":"[命] 请把……给；请……交给"},{"id":"L4-52","lesson":4,"section":"单词","ru":"что","zh":"[代] 什么"},{"id":"L4-53","lesson":4,"section":"单词","ru":"конечно","zh":"[副] 当然"},{"id":"L4-54","lesson":4,"section":"单词","ru":"вещь","zh":"[阴] 东西；物品"},{"id":"L4-55","lesson":4,"section":"单词","ru":"чай","zh":"茶"},{"id":"L4-56","lesson":4,"section":"单词","ru":"врач","zh":"医生"},{"id":"L4-57","lesson":4,"section":"单词","ru":"дочь","zh":"女儿"},{"id":"L4-58","lesson":4,"section":"单词","ru":"чашка","zh":"碗；杯"},{"id":"L4-59","lesson":4,"section":"单词","ru":"ручка","zh":"钢笔"},{"id":"L4-60","lesson":4,"section":"单词","ru":"почта","zh":"邮局"},{"id":"L4-61","lesson":4,"section":"单词","ru":"площадь","zh":"[阴] 广场"},{"id":"L4-62","lesson":4,"section":"单词","ru":"сейчас","zh":"[副] 现在"},{"id":"L4-63","lesson":4,"section":"单词","ru":"часы","zh":"[复] 钟；表"},{"id":"L4-64","lesson":4,"section":"单词","ru":"учебник","zh":"教科书"},{"id":"L4-65","lesson":4,"section":"单词","ru":"телефон","zh":"电话"},{"id":"L4-66","lesson":4,"section":"单词","ru":"общежитие","zh":"集体宿舍"},{"id":"L4-67","lesson":4,"section":"单词","ru":"нельзя","zh":"[副] 不能；不许"},{"id":"L4-68","lesson":4,"section":"单词","ru":"университет","zh":"大学"},{"id":"L4-69","lesson":4,"section":"单词","ru":"мороженое","zh":"冰淇淋"},{"id":"L4-70","lesson":4,"section":"单词","ru":"директор","zh":"经理；院长；（中小学）校长"},{"id":"L4-71","lesson":4,"section":"单词","ru":"слева","zh":"[副]（在）左边；（从）左边"},{"id":"L4-72","lesson":4,"section":"单词","ru":"справа","zh":"[副]（在）右边；（从）右边"},{"id":"L4-73","lesson":4,"section":"单词","ru":"ваза","zh":"花瓶"},{"id":"L4-74","lesson":4,"section":"单词","ru":"роза","zh":"玫瑰"},{"id":"L4-75","lesson":4,"section":"单词","ru":"столовая","zh":"食堂"},{"id":"L4-76","lesson":4,"section":"单词","ru":"альбом","zh":"相册；纪念册"},{"id":"L4-77","lesson":4,"section":"单词","ru":"посмотри","zh":"[命]（你）看"},{"id":"L4-78","lesson":4,"section":"单词","ru":"гараж","zh":"车库"},{"id":"L4-79","lesson":4,"section":"单词","ru":"позвони","zh":"[命] 请打电话"},{"id":"L4-80","lesson":4,"section":"单词","ru":"ничего","zh":"[副] 没关系；不要紧；还可以"},{"id":"L4-81","lesson":4,"section":"单词","ru":"только","zh":"[语气] 仅仅；只"},{"id":"L4-82","lesson":4,"section":"单词","ru":"очень","zh":"[副] 很；非常"},{"id":"L4-83","lesson":4,"section":"单词","ru":"всегда","zh":"[副] 永远；总是"},{"id":"L4-84","lesson":4,"section":"人名","ru":"Елена","zh":"叶连娜（女）"},{"id":"L4-85","lesson":4,"section":"人名","ru":"Виктор","zh":"维克多（男）"},{"id":"L4-86","lesson":4,"section":"地名","ru":"МГУ","zh":"莫大（莫斯科大学的简称）"},{"id":"L4-87","lesson":4,"section":"地名","ru":"Красная площадь","zh":"红场"},{"id":"L4-88","lesson":4,"section":"地名","ru":"Площадь Тяньаньмэнь","zh":"天安门广场"},{"id":"L4-89","lesson":4,"section":"地名","ru":"Большой театр","zh":"大剧院"},{"id":"L4-90","lesson":4,"section":"地名","ru":"Кремль","zh":"克里姆林宫"},{"id":"L4-91","lesson":4,"section":"地名","ru":"стадион «Лужники»","zh":"卢日尼基体育场"},{"id":"L4-92","lesson":4,"section":"地名","ru":"Хуачжунский университет науки и техники","zh":"华中科技大学（中国）"},{"id":"L4-93","lesson":4,"section":"地名","ru":"Русский музей","zh":"俄罗斯博物馆"},{"id":"L5-1","lesson":5,"section":"单词","ru":"статья","zh":"文章"},{"id":"L5-2","lesson":5,"section":"单词","ru":"друзья","zh":"[复] 朋友们"},{"id":"L5-3","lesson":5,"section":"单词","ru":"виза","zh":"签证"},{"id":"L5-4","lesson":5,"section":"单词","ru":"кофе","zh":"[不变，阳] 咖啡"},{"id":"L5-5","lesson":5,"section":"单词","ru":"фермер","zh":"农场主"},{"id":"L5-6","lesson":5,"section":"单词","ru":"обед","zh":"午饭"},{"id":"L5-7","lesson":5,"section":"单词","ru":"билет","zh":"票；券；（身份、职务的）证件"},{"id":"L5-8","lesson":5,"section":"单词","ru":"весной","zh":"[副]（在）春天"},{"id":"L5-9","lesson":5,"section":"单词","ru":"проспект","zh":"大街"},{"id":"L5-10","lesson":5,"section":"单词","ru":"конверт","zh":"信封"},{"id":"L5-11","lesson":5,"section":"单词","ru":"вечером","zh":"[副]（在）晚上"},{"id":"L5-12","lesson":5,"section":"单词","ru":"перерыв","zh":"（课间、工间）休息时间"},{"id":"L5-13","lesson":5,"section":"单词","ru":"деньги","zh":"[复] 钱"},{"id":"L5-14","lesson":5,"section":"单词","ru":"химик","zh":"化学工作者"},{"id":"L5-15","lesson":5,"section":"单词","ru":"кино","zh":"[不变，中] 电影；影院"},{"id":"L5-16","lesson":5,"section":"单词","ru":"киоск","zh":"书报亭"},{"id":"L5-17","lesson":5,"section":"单词","ru":"биолог","zh":"生物工作者"},{"id":"L5-18","lesson":5,"section":"单词","ru":"кинотеатр","zh":"电影院"},{"id":"L5-19","lesson":5,"section":"单词","ru":"родной","zh":"亲的；亲近的；家乡的"},{"id":"L5-20","lesson":5,"section":"单词","ru":"цирк","zh":"马戏；杂技"},{"id":"L5-21","lesson":5,"section":"单词","ru":"центр","zh":"中心"},{"id":"L5-22","lesson":5,"section":"单词","ru":"цифра","zh":"数字"},{"id":"L5-23","lesson":5,"section":"单词","ru":"отец","zh":"父亲"},{"id":"L5-24","lesson":5,"section":"单词","ru":"цена","zh":"价格"},{"id":"L5-25","lesson":5,"section":"单词","ru":"улица","zh":"街道"},{"id":"L5-26","lesson":5,"section":"单词","ru":"столица","zh":"首都"},{"id":"L5-27","lesson":5,"section":"单词","ru":"таблица","zh":"表；表格"},{"id":"L5-28","lesson":5,"section":"单词","ru":"гостиница","zh":"宾馆；饭店"},{"id":"L5-29","lesson":5,"section":"单词","ru":"один","zh":"[数] 一；一个"},{"id":"L5-30","lesson":5,"section":"单词","ru":"три","zh":"[数] 三"},{"id":"L5-31","lesson":5,"section":"单词","ru":"товарищ","zh":"同志"},{"id":"L5-32","lesson":5,"section":"单词","ru":"ночь","zh":"[阴] 夜"},{"id":"L5-33","lesson":5,"section":"单词","ru":"человек","zh":"人"},{"id":"L5-34","lesson":5,"section":"单词","ru":"люди","zh":"[复]（человек 的复数）人们"},{"id":"L5-35","lesson":5,"section":"单词","ru":"ребёнок","zh":"孩子"},{"id":"L5-36","lesson":5,"section":"单词","ru":"дети","zh":"[复] 儿童；小孩子们"},{"id":"L5-37","lesson":5,"section":"单词","ru":"глаз","zh":"（复数 глаза）眼睛"},{"id":"L5-38","lesson":5,"section":"单词","ru":"фабрика","zh":"工厂"},{"id":"L5-39","lesson":5,"section":"单词","ru":"выставка","zh":"展览；展览会"},{"id":"L5-40","lesson":5,"section":"单词","ru":"трамвай","zh":"有轨电车"},{"id":"L5-41","lesson":5,"section":"单词","ru":"диван","zh":"长沙发"},{"id":"L5-42","lesson":5,"section":"单词","ru":"телевизор","zh":"电视机；电视"},{"id":"L5-43","lesson":5,"section":"单词","ru":"кресло","zh":"安乐椅；单人沙发"},{"id":"L5-44","lesson":5,"section":"单词","ru":"картина","zh":"图画"},{"id":"L5-45","lesson":5,"section":"单词","ru":"чей (чья, чьё, чьи)","zh":"[代] 谁的"},{"id":"L5-46","lesson":5,"section":"单词","ru":"муж","zh":"丈夫"},{"id":"L5-47","lesson":5,"section":"单词","ru":"Давайте познакомимся.","zh":"让我们认识一下。"},{"id":"L5-48","lesson":5,"section":"单词","ru":"приятно","zh":"[副] 愉快"},{"id":"L5-49","lesson":5,"section":"单词","ru":"спортсмен","zh":"运动员"},{"id":"L5-50","lesson":5,"section":"单词","ru":"спортсменка","zh":"女运动员"},{"id":"L5-51","lesson":5,"section":"单词","ru":"журналист","zh":"新闻记者"},{"id":"L5-52","lesson":5,"section":"单词","ru":"журналистка","zh":"女新闻记者"},{"id":"L5-53","lesson":5,"section":"单词","ru":"школьник","zh":"中小学（男）学生"},{"id":"L5-54","lesson":5,"section":"单词","ru":"школьница","zh":"中小学（女）学生"},{"id":"L5-55","lesson":5,"section":"单词","ru":"домохозяйка","zh":"家庭主妇"},{"id":"L5-56","lesson":5,"section":"单词","ru":"экономист","zh":"经济学家"},{"id":"L5-57","lesson":5,"section":"单词","ru":"юрист","zh":"法律学家；律师"},{"id":"L5-58","lesson":5,"section":"单词","ru":"бизнесмен","zh":"商人"},{"id":"L5-59","lesson":5,"section":"单词","ru":"родители","zh":"[复] 父母"},{"id":"L5-60","lesson":5,"section":"单词","ru":"программист","zh":"程序设计员"},{"id":"L5-61","lesson":5,"section":"单词","ru":"знать","zh":"[未] 知道"},{"id":"L5-62","lesson":5,"section":"单词","ru":"никто","zh":"[代] 谁也（不）；一个人也（没有）"},{"id":"L5-63","lesson":5,"section":"单词","ru":"позвоните","zh":"[命] 请叫……"},{"id":"L5-64","lesson":5,"section":"单词","ru":"привет","zh":"你好"},{"id":"L5-65","lesson":5,"section":"单词","ru":"пока","zh":"[叹] 回头见；[副] 暂时"},{"id":"L5-66","lesson":5,"section":"单词","ru":"нормально","zh":"[副] 正常地；（口）挺好地"},{"id":"L5-67","lesson":5,"section":"单词","ru":"сигарета","zh":"香烟"},{"id":"L6-1","lesson":6,"section":"单词","ru":"чаща","zh":"密林"},{"id":"L6-2","lesson":6,"section":"单词","ru":"ещё","zh":"[副] 还；再"},{"id":"L6-3","lesson":6,"section":"单词","ru":"ищу (я)","zh":"（我）找"},{"id":"L6-4","lesson":6,"section":"单词","ru":"здание","zh":"楼房"},{"id":"L6-5","lesson":6,"section":"单词","ru":"познакомьтесь","zh":"[命] 请认识一下"},{"id":"L6-6","lesson":6,"section":"单词","ru":"зуб","zh":"牙齿"},{"id":"L6-7","lesson":6,"section":"单词","ru":"касса","zh":"收款处"},{"id":"L6-8","lesson":6,"section":"单词","ru":"рад","zh":"高兴"},{"id":"L6-9","lesson":6,"section":"单词","ru":"ряд","zh":"排；列；行"},{"id":"L6-10","lesson":6,"section":"单词","ru":"гитара","zh":"吉他"},{"id":"L6-11","lesson":6,"section":"单词","ru":"химия","zh":"化学"},{"id":"L6-12","lesson":6,"section":"单词","ru":"открытка","zh":"明信片"},{"id":"L6-13","lesson":6,"section":"单词","ru":"библиотека","zh":"图书馆"},{"id":"L6-14","lesson":6,"section":"单词","ru":"компьютер","zh":"电脑"},{"id":"L6-15","lesson":6,"section":"单词","ru":"лекция","zh":"（大学）讲课；讲座"},{"id":"L6-16","lesson":6,"section":"单词","ru":"концерт","zh":"音乐会；歌舞会"},{"id":"L6-17","lesson":6,"section":"单词","ru":"небо","zh":"天空"},{"id":"L6-18","lesson":6,"section":"单词","ru":"фильм","zh":"电影"},{"id":"L6-19","lesson":6,"section":"单词","ru":"матрёшка","zh":"套娃"},{"id":"L6-20","lesson":6,"section":"单词","ru":"пальто","zh":"[不变，中] 大衣"},{"id":"L6-21","lesson":6,"section":"单词","ru":"салат","zh":"沙拉"},{"id":"L6-22","lesson":6,"section":"单词","ru":"стадион","zh":"体育场"},{"id":"L6-23","lesson":6,"section":"单词","ru":"ресторан","zh":"餐厅；饭店"},{"id":"L6-24","lesson":6,"section":"单词","ru":"дискотека","zh":"迪斯科舞会"},{"id":"L6-25","lesson":6,"section":"人名","ru":"Зина","zh":"济娜"},{"id":"L6-26","lesson":6,"section":"人名","ru":"Алла Пугачёва","zh":"阿拉·普加乔娃（歌手）"},{"id":"L6-27","lesson":6,"section":"人名","ru":"Никита Михалков","zh":"尼基塔·米哈尔科夫（导演）"},{"id":"L6-28","lesson":6,"section":"地名","ru":"Нил","zh":"尼罗河（埃及）"},{"id":"L6-29","lesson":6,"section":"地名","ru":"Шанхай","zh":"上海"},{"id":"L7-1","lesson":7,"section":"单词","ru":"нра́виться (нра́вится, нра́вятся)","zh":"[未]（对……）喜欢；合意，中意"},{"id":"L7-2","lesson":7,"section":"单词","ru":"пять","zh":"[数]五"},{"id":"L7-3","lesson":7,"section":"单词","ru":"пятна́дцать","zh":"[数]十五"},{"id":"L7-4","lesson":7,"section":"单词","ru":"четы́ре","zh":"[数]四"},{"id":"L7-5","lesson":7,"section":"单词","ru":"шесть","zh":"[数]六"},{"id":"L7-6","lesson":7,"section":"单词","ru":"семь","zh":"[数]七"},{"id":"L7-7","lesson":7,"section":"单词","ru":"во́семь","zh":"[数]八"},{"id":"L7-8","lesson":7,"section":"单词","ru":"де́вять","zh":"[数]九"},{"id":"L7-9","lesson":7,"section":"单词","ru":"де́сять","zh":"[数]十"},{"id":"L7-10","lesson":7,"section":"单词","ru":"оди́ннадцать","zh":"[数]十一"},{"id":"L7-11","lesson":7,"section":"单词","ru":"двена́дцать","zh":"[数]十二"},{"id":"L7-12","lesson":7,"section":"单词","ru":"трина́дцать","zh":"[数]十三"},{"id":"L7-13","lesson":7,"section":"单词","ru":"четы́рнадцать","zh":"[数]十四"},{"id":"L7-14","lesson":7,"section":"单词","ru":"шестна́дцать","zh":"[数]十六"},{"id":"L7-15","lesson":7,"section":"单词","ru":"семна́дцать","zh":"[数]十七"},{"id":"L7-16","lesson":7,"section":"单词","ru":"восемна́дцать","zh":"[数]十八"},{"id":"L7-17","lesson":7,"section":"单词","ru":"девятна́дцать","zh":"[数]十九"},{"id":"L7-18","lesson":7,"section":"单词","ru":"два́дцать","zh":"[数]二十"},{"id":"L7-19","lesson":7,"section":"单词","ru":"три́дцать","zh":"[数]三十"},{"id":"L7-20","lesson":7,"section":"单词","ru":"со́рок","zh":"[数]四十"},{"id":"L7-21","lesson":7,"section":"单词","ru":"пятьдеся́т","zh":"[数]五十"},{"id":"L7-22","lesson":7,"section":"单词","ru":"шестьдеся́т","zh":"[数]六十"},{"id":"L7-23","lesson":7,"section":"单词","ru":"се́мьдесят","zh":"[数]七十"},{"id":"L7-24","lesson":7,"section":"单词","ru":"во́семьдесят","zh":"[数]八十"},{"id":"L7-25","lesson":7,"section":"单词","ru":"девяно́сто","zh":"[数]九十"},{"id":"L7-26","lesson":7,"section":"单词","ru":"две́сти","zh":"[数]二百"},{"id":"L7-27","lesson":7,"section":"单词","ru":"три́ста","zh":"[数]三百"},{"id":"L7-28","lesson":7,"section":"单词","ru":"како́й, -а́я, -о́е, -и́е","zh":"[代]什么样的；哪一个"},{"id":"L7-29","lesson":7,"section":"单词","ru":"ста́рый","zh":"老的；旧的"},{"id":"L7-30","lesson":7,"section":"单词","ru":"ру́сский","zh":"俄罗斯的"},{"id":"L7-31","lesson":7,"section":"单词","ru":"но́вый","zh":"新的"},{"id":"L7-32","lesson":7,"section":"单词","ru":"вели́кий","zh":"伟大的"},{"id":"L7-33","lesson":7,"section":"单词","ru":"кита́йский","zh":"中国的；中国人的"},{"id":"L7-34","lesson":7,"section":"单词","ru":"ма́ленький","zh":"小的"},{"id":"L7-35","lesson":7,"section":"单词","ru":"си́ний","zh":"蓝色的"},{"id":"L7-36","lesson":7,"section":"单词","ru":"хоро́ший","zh":"好的"},{"id":"L7-37","lesson":7,"section":"单词","ru":"большо́й","zh":"大的"},{"id":"L7-38","lesson":7,"section":"单词","ru":"интере́сный","zh":"有意思的；有趣的"},{"id":"L7-39","lesson":7,"section":"单词","ru":"рома́н","zh":"长篇小说"},{"id":"L7-40","lesson":7,"section":"单词","ru":"плохо́й","zh":"不好的"},{"id":"L7-41","lesson":7,"section":"单词","ru":"молодо́й","zh":"年轻的"},{"id":"L7-42","lesson":7,"section":"单词","ru":"краси́вый","zh":"漂亮的"},{"id":"L7-43","lesson":7,"section":"单词","ru":"дорого́й","zh":"亲爱的；贵的"},{"id":"L7-44","lesson":7,"section":"单词","ru":"дешёвый","zh":"便宜的"},{"id":"L7-45","lesson":7,"section":"单词","ru":"оде́жда","zh":"衣服；服装"},{"id":"L7-46","lesson":7,"section":"单词","ru":"ста́нция","zh":"（火车、地铁）站"},{"id":"L7-47","lesson":7,"section":"单词","ru":"ско́лько","zh":"[代及副]多少"},{"id":"L7-48","lesson":7,"section":"单词","ru":"сто́ит (сто́ят)","zh":"[未]（它的）价值是；值"},{"id":"L7-49","lesson":7,"section":"单词","ru":"рубль","zh":"[阳]卢布（俄币）"},{"id":"L7-50","lesson":7,"section":"单词","ru":"э́тот (э́та, э́то, э́ти)","zh":"[代]这，这个"},{"id":"L7-51","lesson":7,"section":"单词","ru":"са́мый","zh":"最"},{"id":"L7-52","lesson":7,"section":"单词","ru":"тёплый","zh":"暖和的；温暖的"},{"id":"L7-53","lesson":7,"section":"单词","ru":"спорт","zh":"运动"},{"id":"L7-54","lesson":7,"section":"单词","ru":"сувени́р","zh":"纪念品"},{"id":"L7-55","lesson":7,"section":"单词","ru":"популя́рный","zh":"普及的；受欢迎的"},{"id":"L7-56","lesson":7,"section":"单词","ru":"изве́стный","zh":"著名的"},{"id":"L7-57","lesson":7,"section":"单词","ru":"мне","zh":"（я 的第三格形式）"},{"id":"L7-58","lesson":7,"section":"单词","ru":"тебе́","zh":"（ты 的第三格形式）"},{"id":"L7-59","lesson":7,"section":"单词","ru":"вам","zh":"（вы 的第三格形式）"},{"id":"L7-60","lesson":7,"section":"单词","ru":"шокола́дный","zh":"巧克力的"},{"id":"L7-61","lesson":7,"section":"单词","ru":"война́","zh":"战争"},{"id":"L7-62","lesson":7,"section":"单词","ru":"мир","zh":"和平"},{"id":"L7-63","lesson":7,"section":"单词","ru":"мо́да","zh":"时髦"},{"id":"L7-64","lesson":7,"section":"单词","ru":"стихи́","zh":"[复]诗歌"},{"id":"L7-65","lesson":7,"section":"单词","ru":"ку́ртка","zh":"（男式）上衣；夹克衫"},{"id":"L7-66","lesson":7,"section":"单词","ru":"джи́нсы","zh":"[复]牛仔裤"},{"id":"L7-67","lesson":7,"section":"单词","ru":"перча́тки","zh":"[复]手套"},{"id":"L7-68","lesson":7,"section":"单词","ru":"брю́ки","zh":"[复]裤子"},{"id":"L7-69","lesson":7,"section":"单词","ru":"боти́нки","zh":"[复]（皮）鞋"},{"id":"L7-70","lesson":7,"section":"单词","ru":"хлеб","zh":"面包"},{"id":"L7-71","lesson":7,"section":"单词","ru":"бе́лый","zh":"白色的"},{"id":"L7-72","lesson":7,"section":"单词","ru":"кра́сный","zh":"红色的"},{"id":"L7-73","lesson":7,"section":"单词","ru":"ру́сско-кита́йский","zh":"俄汉的"},{"id":"L7-74","lesson":7,"section":"单词","ru":"москви́ч","zh":"莫斯科人"},{"id":"L7-75","lesson":7,"section":"单词","ru":"изве́стие","zh":"通知；消息"},{"id":"L7-76","lesson":7,"section":"单词","ru":"ма́рка","zh":"邮票"},{"id":"L7-77","lesson":7,"section":"单词","ru":"календа́рь","zh":"[阳]日历"},{"id":"L7-78","lesson":7,"section":"单词","ru":"кита́йско-ру́сский","zh":"汉俄的"},{"id":"L7-79","lesson":7,"section":"单词","ru":"пи́шем","zh":"（我们）写"},{"id":"L7-80","lesson":7,"section":"单词","ru":"пра́вильно","zh":"[副]正确地"},{"id":"L7-81","lesson":7,"section":"单词","ru":"меню́","zh":"[不变，中]菜单"},{"id":"L7-82","lesson":7,"section":"单词","ru":"мя́со","zh":"肉；肉类"},{"id":"L7-83","lesson":7,"section":"单词","ru":"пти́ца","zh":"鸟；禽"},{"id":"L7-84","lesson":7,"section":"单词","ru":"карто́шка","zh":"土豆"},{"id":"L7-85","lesson":7,"section":"单词","ru":"со́лнце","zh":"太阳；太阳光"},{"id":"L7-86","lesson":7,"section":"单词","ru":"ду́мать","zh":"[未]想；思考；认为"},{"id":"L7-87","lesson":7,"section":"单词","ru":"почему́","zh":"[副]为什么"},{"id":"L7-88","lesson":7,"section":"单词","ru":"потому́ что","zh":"[连]因为"},{"id":"L7-89","lesson":7,"section":"单词","ru":"стенгазе́та","zh":"墙报"},{"id":"L7-90","lesson":7,"section":"单词","ru":"верниса́ж","zh":"画展预展；画展开幕日"},{"id":"L7-91","lesson":7,"section":"单词","ru":"портре́т","zh":"肖像"},{"id":"L7-92","lesson":7,"section":"单词","ru":"пейза́ж","zh":"风景画"},{"id":"L7-93","lesson":7,"section":"单词","ru":"широ́кий","zh":"宽阔的"},{"id":"L7-94","lesson":7,"section":"单词","ru":"совреме́нный","zh":"现代的；当代的"},{"id":"L7-95","lesson":7,"section":"单词","ru":"пе́рвый","zh":"第一"},{"id":"L7-96","lesson":7,"section":"单词","ru":"любо́вь","zh":"[阴]爱；爱情"},{"id":"L7-97","lesson":7,"section":"单词","ru":"ро́дина","zh":"祖国；家乡"},{"id":"L7-98","lesson":7,"section":"单词","ru":"тури́ст","zh":"旅行者"},{"id":"L7-99","lesson":7,"section":"单词","ru":"ладо́нь","zh":"[阴]手掌"},{"id":"L7-100","lesson":7,"section":"单词","ru":"как на ладо́ни","zh":"一清二楚，了如指掌，一览无余"},{"id":"L7-101","lesson":7,"section":"单词","ru":"Дава́й пойдём.","zh":"我们走吧。"},{"id":"L7-102","lesson":7,"section":"单词","ru":"повтори́","zh":"[命]请重复一遍，请再说一遍"},{"id":"L7-103","lesson":7,"section":"单词","ru":"до за́втра","zh":"明天见"},{"id":"L7-104","lesson":7,"section":"人名","ru":"Че́хов","zh":"契诃夫（俄国作家）"},{"id":"L7-105","lesson":7,"section":"人名","ru":"Лю Кун","zh":"刘空"},{"id":"L7-106","lesson":7,"section":"地名","ru":"Смоле́нск","zh":"斯摩棱斯克市"},{"id":"L7-107","lesson":7,"section":"地名","ru":"Ки́евский вокза́л","zh":"基辅车站"},{"id":"L7-108","lesson":7,"section":"地名","ru":"Истори́ческий музе́й","zh":"历史博物馆"},{"id":"L7-109","lesson":7,"section":"地名","ru":"Алекса́ндровский сад","zh":"亚历山大花园"},{"id":"L7-110","lesson":7,"section":"地名","ru":"Вели́кая кита́йская стена́","zh":"万里长城"},{"id":"L7-111","lesson":7,"section":"地名","ru":"Тверска́я у́лица","zh":"特维尔大街"},{"id":"L7-112","lesson":7,"section":"地名","ru":"Вене́ция","zh":"威尼斯"},{"id":"L8-1","lesson":8,"section":"单词","ru":"америка́нский","zh":"美国的"},{"id":"L8-2","lesson":8,"section":"单词","ru":"фотоаппара́т","zh":"照相机"},{"id":"L8-3","lesson":8,"section":"单词","ru":"чита́ть [未] / прочита́ть [完]","zh":"读，阅读"},{"id":"L8-4","lesson":8,"section":"单词","ru":"де́лать","zh":"[未]做"},{"id":"L8-5","lesson":8,"section":"单词","ru":"рабо́тать","zh":"[未]工作"},{"id":"L8-6","lesson":8,"section":"单词","ru":"отдыха́ть","zh":"[未]休息"},{"id":"L8-7","lesson":8,"section":"单词","ru":"гуля́ть","zh":"[未]散步"},{"id":"L8-8","lesson":8,"section":"单词","ru":"игра́ть","zh":"[未]玩耍；打球；打牌；下棋"},{"id":"L8-9","lesson":8,"section":"单词","ru":"обе́дать","zh":"[未]吃午饭"},{"id":"L8-10","lesson":8,"section":"单词","ru":"сберба́нк","zh":"储蓄银行"},{"id":"L8-11","lesson":8,"section":"单词","ru":"ко́смос","zh":"宇宙"},{"id":"L8-12","lesson":8,"section":"单词","ru":"давно́","zh":"[副]很早以前，早就"},{"id":"L8-13","lesson":8,"section":"单词","ru":"но́чью","zh":"[副]（在）夜里"},{"id":"L8-14","lesson":8,"section":"单词","ru":"иногда́","zh":"[副]有时，有时候"},{"id":"L8-15","lesson":8,"section":"单词","ru":"университе́тский","zh":"大学的"},{"id":"L8-16","lesson":8,"section":"单词","ru":"писа́ть","zh":"[未]写"},{"id":"L8-17","lesson":8,"section":"单词","ru":"понима́ть","zh":"[未]懂；明白"},{"id":"L8-18","lesson":8,"section":"单词","ru":"по-ру́сски","zh":"[副]用俄语"},{"id":"L8-19","lesson":8,"section":"单词","ru":"по-кита́йски","zh":"[副]用汉语"},{"id":"L8-20","lesson":8,"section":"单词","ru":"по-англи́йски","zh":"[副]用英语"},{"id":"L8-21","lesson":8,"section":"单词","ru":"по-францу́зски","zh":"[副]用法语"},{"id":"L8-22","lesson":8,"section":"单词","ru":"зна́чит","zh":"意味着；就是说"},{"id":"L8-23","lesson":8,"section":"单词","ru":"немно́го","zh":"[副]稍许；不多"},{"id":"L8-24","lesson":8,"section":"单词","ru":"непло́хо","zh":"[副]不错；不坏"},{"id":"L8-25","lesson":8,"section":"单词","ru":"иностра́нка","zh":"外国女人"},{"id":"L8-26","lesson":8,"section":"单词","ru":"иностра́нец","zh":"外国人"},{"id":"L8-27","lesson":8,"section":"单词","ru":"продаве́ц","zh":"售货员"},{"id":"L8-28","lesson":8,"section":"单词","ru":"фотогра́фия","zh":"照片"},{"id":"L8-29","lesson":8,"section":"单词","ru":"футбо́л","zh":"足球"},{"id":"L8-30","lesson":8,"section":"单词","ru":"те́ннис","zh":"网球"},{"id":"L8-31","lesson":8,"section":"单词","ru":"пинг-по́нг","zh":"乒乓球"},{"id":"L8-32","lesson":8,"section":"单词","ru":"ша́хматы","zh":"[复]象棋"},{"id":"L8-33","lesson":8,"section":"单词","ru":"баскетбо́л","zh":"篮球"},{"id":"L8-34","lesson":8,"section":"单词","ru":"дома́шний","zh":"家庭的"},{"id":"L8-35","lesson":8,"section":"单词","ru":"зада́ние","zh":"作业"},{"id":"L8-36","lesson":8,"section":"单词","ru":"хокке́й","zh":"冰球"},{"id":"L8-37","lesson":8,"section":"单词","ru":"цветы́","zh":"[复]花"},{"id":"L8-38","lesson":8,"section":"单词","ru":"о́сень","zh":"[阴]秋天"},{"id":"L8-39","lesson":8,"section":"单词","ru":"лист (复数为 ли́стья)","zh":"叶子"},{"id":"L8-40","lesson":8,"section":"单词","ru":"зелёный","zh":"绿色的"},{"id":"L8-41","lesson":8,"section":"单词","ru":"жёлтый","zh":"黄色的"},{"id":"L8-42","lesson":8,"section":"单词","ru":"симпати́чный","zh":"讨人喜欢的，可爱的"},{"id":"L8-43","lesson":8,"section":"单词","ru":"звони́т","zh":"（他、她）给……打电话"},{"id":"L8-44","lesson":8,"section":"单词","ru":"идёт","zh":"（他、她）走"},{"id":"L8-45","lesson":8,"section":"单词","ru":"лю́бит","zh":"（他、她）喜欢"},{"id":"L8-46","lesson":8,"section":"单词","ru":"кры́ша","zh":"房顶，屋顶"},{"id":"L8-47","lesson":8,"section":"单词","ru":"в","zh":"[前]（六格）在……里；（四格）去……里，到……中"},{"id":"L8-48","lesson":8,"section":"单词","ru":"пря́мо","zh":"[副]直；直接"},{"id":"L8-49","lesson":8,"section":"单词","ru":"ря́дом","zh":"[副]在旁边"},{"id":"L8-50","lesson":8,"section":"单词","ru":"нигде́","zh":"[副]什么地方都（没有、不）"},{"id":"L8-51","lesson":8,"section":"单词","ru":"фи́рма","zh":"公司；商行"},{"id":"L8-52","lesson":8,"section":"单词","ru":"за́втракать","zh":"[未]吃早饭"},{"id":"L8-53","lesson":8,"section":"单词","ru":"у́жинать","zh":"[未]吃晚饭"},{"id":"L8-54","lesson":8,"section":"单词","ru":"арти́ст","zh":"演员"},{"id":"L8-55","lesson":8,"section":"单词","ru":"слу́жащий","zh":"职员"},{"id":"L8-56","lesson":8,"section":"单词","ru":"жить","zh":"[未]居住；生活"},{"id":"L8-57","lesson":8,"section":"单词","ru":"дере́вня","zh":"农村"},{"id":"L8-58","lesson":8,"section":"单词","ru":"кварти́ра","zh":"住宅；单元房"},{"id":"L8-59","lesson":8,"section":"单词","ru":"кафе́","zh":"[不变，中]咖啡馆"},{"id":"L8-60","lesson":8,"section":"单词","ru":"чёрный","zh":"黑色的"},{"id":"L8-61","lesson":8,"section":"单词","ru":"Макдо́налдс","zh":"麦当劳快餐店"},{"id":"L8-62","lesson":8,"section":"单词","ru":"да́льше","zh":"稍远些"},{"id":"L8-63","lesson":8,"section":"单词","ru":"ГУМ","zh":"国立百货商店"},{"id":"L8-64","lesson":8,"section":"单词","ru":"находи́ться (нахо́дится, нахо́дятся)","zh":"[未]位于"},{"id":"L8-65","lesson":8,"section":"单词","ru":"прибалти́йский","zh":"波罗的海沿岸的"},{"id":"L8-66","lesson":8,"section":"单词","ru":"встре́ча","zh":"相遇；会面"},{"id":"L8-67","lesson":8,"section":"单词","ru":"обы́чно","zh":"[副]通常；平时"},{"id":"L8-68","lesson":8,"section":"人名","ru":"Ната́ша","zh":"娜塔莎（女）"},{"id":"L8-69","lesson":8,"section":"人名","ru":"Никола́й","zh":"尼古拉（男）"},{"id":"L8-70","lesson":8,"section":"人名","ru":"Ма Лин","zh":"马凌"},{"id":"L8-71","lesson":8,"section":"人名","ru":"Гага́рин","zh":"加加林"},{"id":"L8-72","lesson":8,"section":"人名","ru":"Пу́шкин","zh":"普希金"},{"id":"L8-73","lesson":8,"section":"地名","ru":"А́нглия","zh":"英国"},{"id":"L8-74","lesson":8,"section":"地名","ru":"Аме́рика","zh":"美国"},{"id":"L8-75","lesson":8,"section":"地名","ru":"Фра́нция","zh":"法国"},{"id":"L8-76","lesson":8,"section":"地名","ru":"Су́здаль","zh":"苏兹达利市"},{"id":"L8-77","lesson":8,"section":"地名","ru":"Сиби́рь","zh":"西伯利亚"},{"id":"L8-78","lesson":8,"section":"地名","ru":"Ирку́тск","zh":"伊尔库茨克市"},{"id":"L8-79","lesson":8,"section":"地名","ru":"Нью-Йо́рк","zh":"纽约"},{"id":"L8-80","lesson":8,"section":"地名","ru":"Ло́ндон","zh":"伦敦"},{"id":"L8-81","lesson":8,"section":"地名","ru":"Пари́ж","zh":"巴黎"},{"id":"L8-82","lesson":8,"section":"地名","ru":"Новосиби́рск","zh":"新西伯利亚市"},{"id":"L8-83","lesson":8,"section":"地名","ru":"Нева́","zh":"涅瓦河"},{"id":"L8-84","lesson":8,"section":"地名","ru":"Эрмита́ж","zh":"艾尔米塔什博物馆"},{"id":"L9-1","lesson":9,"section":"单词","ru":"англи́йский","zh":"英国的；英国人的"},{"id":"L9-2","lesson":9,"section":"单词","ru":"францу́зский","zh":"法国的；法国人的"},{"id":"L9-3","lesson":9,"section":"单词","ru":"кита́ец","zh":"中国人"},{"id":"L9-4","lesson":9,"section":"单词","ru":"кита́янка","zh":"中国女人"},{"id":"L9-5","lesson":9,"section":"单词","ru":"англича́нин","zh":"英国人"},{"id":"L9-6","lesson":9,"section":"单词","ru":"англича́нка","zh":"英国女人"},{"id":"L9-7","lesson":9,"section":"单词","ru":"америка́нец","zh":"美国人"},{"id":"L9-8","lesson":9,"section":"单词","ru":"америка́нка","zh":"美国女人"},{"id":"L9-9","lesson":9,"section":"单词","ru":"францу́з","zh":"法国人"},{"id":"L9-10","lesson":9,"section":"单词","ru":"францу́женка","zh":"法国女人"},{"id":"L9-11","lesson":9,"section":"单词","ru":"тру́дный","zh":"难的；困难的"},{"id":"L9-12","lesson":9,"section":"单词","ru":"ка́ждый","zh":"每个"},{"id":"L9-13","lesson":9,"section":"单词","ru":"день","zh":"[阳]天，日"},{"id":"L9-14","lesson":9,"section":"单词","ru":"театра́льный","zh":"戏剧的；剧院的"},{"id":"L9-15","lesson":9,"section":"单词","ru":"говори́ть","zh":"[未]说，讲"},{"id":"L9-16","lesson":9,"section":"单词","ru":"кури́ть","zh":"[未]吸烟"},{"id":"L9-17","lesson":9,"section":"单词","ru":"звони́ть [未] // позвони́ть [完]","zh":"给……打电话；（钟、铃）响"},{"id":"L9-18","lesson":9,"section":"单词","ru":"по-ара́бски","zh":"[副]用阿拉伯语"},{"id":"L9-19","lesson":9,"section":"单词","ru":"учи́ться","zh":"[未]学习"},{"id":"L9-20","lesson":9,"section":"单词","ru":"люби́ть","zh":"[未]喜欢；爱"},{"id":"L9-21","lesson":9,"section":"单词","ru":"повторя́ть","zh":"[未]重复；复习"},{"id":"L9-22","lesson":9,"section":"单词","ru":"текст","zh":"课文"},{"id":"L9-23","lesson":9,"section":"单词","ru":"приро́да","zh":"大自然，自然界"},{"id":"L9-24","lesson":9,"section":"单词","ru":"коммерса́нт","zh":"商人；商业家"},{"id":"L9-25","lesson":9,"section":"单词","ru":"поэ́т","zh":"诗人"},{"id":"L9-26","lesson":9,"section":"单词","ru":"учи́ть","zh":"[未]读；背诵功课等；学习；教"},{"id":"L9-27","lesson":9,"section":"单词","ru":"грамма́тика","zh":"语法"},{"id":"L9-28","lesson":9,"section":"单词","ru":"глаго́л","zh":"动词"},{"id":"L9-29","lesson":9,"section":"单词","ru":"фи́зика","zh":"物理"},{"id":"L9-30","lesson":9,"section":"单词","ru":"факульте́т","zh":"系"},{"id":"L9-31","lesson":9,"section":"单词","ru":"литерату́ра","zh":"文学"},{"id":"L9-32","lesson":9,"section":"单词","ru":"исто́рия","zh":"历史"},{"id":"L9-33","lesson":9,"section":"单词","ru":"неда́вно","zh":"[副]不久前"},{"id":"L9-34","lesson":9,"section":"单词","ru":"иеро́глиф","zh":"象形文字"},{"id":"L9-35","lesson":9,"section":"单词","ru":"слу́шать","zh":"[未]听"},{"id":"L9-36","lesson":9,"section":"单词","ru":"смотре́ть","zh":"[未]观看，参观；望，看"},{"id":"L9-37","lesson":9,"section":"单词","ru":"магнитофо́н","zh":"录音机"},{"id":"L9-38","lesson":9,"section":"单词","ru":"му́зыка","zh":"音乐"},{"id":"L9-39","lesson":9,"section":"单词","ru":"о́пера","zh":"歌剧"},{"id":"L9-40","lesson":9,"section":"单词","ru":"ра́дио","zh":"[不变，中]收音机"},{"id":"L9-41","lesson":9,"section":"单词","ru":"но́вость","zh":"[阴]新闻；新鲜事"},{"id":"L9-42","lesson":9,"section":"单词","ru":"бале́т","zh":"芭蕾舞"},{"id":"L9-43","lesson":9,"section":"单词","ru":"програ́мма","zh":"纲要；节目（单）"},{"id":"L9-44","lesson":9,"section":"单词","ru":"мультфи́льм","zh":"动画片"},{"id":"L9-45","lesson":9,"section":"单词","ru":"кома́нда","zh":"队；运动队"},{"id":"L9-46","lesson":9,"section":"单词","ru":"кани́кулы","zh":"[复]（多指学校的）假期"},{"id":"L9-47","lesson":9,"section":"单词","ru":"друг дру́га","zh":"彼此，互相"},{"id":"L9-48","lesson":9,"section":"单词","ru":"ждать","zh":"[未]等，等待"},{"id":"L9-49","lesson":9,"section":"单词","ru":"свобо́дный","zh":"自由的；空闲的"},{"id":"L9-50","lesson":9,"section":"单词","ru":"вре́мя","zh":"[中]时间"},{"id":"L9-51","lesson":9,"section":"单词","ru":"джаз","zh":"爵士乐"},{"id":"L9-52","lesson":9,"section":"单词","ru":"детекти́в","zh":"侦探小说（影片）"},{"id":"L9-53","lesson":9,"section":"单词","ru":"наизу́сть","zh":"[副]背熟；记熟"},{"id":"L9-54","lesson":9,"section":"单词","ru":"осо́бенно","zh":"[副]尤其；特别"},{"id":"L9-55","lesson":9,"section":"单词","ru":"ча́сто","zh":"[副]经常"},{"id":"L9-56","lesson":9,"section":"单词","ru":"ре́дко","zh":"[副]少，稀疏地"},{"id":"L9-57","lesson":9,"section":"单词","ru":"гото́вить","zh":"[未]准备；做饭"},{"id":"L9-58","lesson":9,"section":"单词","ru":"бо́льше","zh":"更（多）；用在否定句前（不）……；（不）再……"},{"id":"L9-59","lesson":9,"section":"单词","ru":"пельме́ни","zh":"[复]饺子"},{"id":"L9-60","lesson":9,"section":"单词","ru":"ка́ша","zh":"饭；稠粥"},{"id":"L9-61","lesson":9,"section":"单词","ru":"кока-ко́ла","zh":"可口可乐"},{"id":"L9-62","lesson":9,"section":"单词","ru":"пи́во","zh":"啤酒"},{"id":"L9-63","lesson":9,"section":"单词","ru":"о́вощи","zh":"[复]蔬菜"},{"id":"L9-64","lesson":9,"section":"单词","ru":"Тита́ник","zh":"电影《泰坦尼克号》"},{"id":"L9-65","lesson":9,"section":"单词","ru":"воскресе́нье","zh":"星期天"},{"id":"L9-66","lesson":9,"section":"单词","ru":"Спарта́к","zh":"斯巴达克队"},{"id":"L9-67","lesson":9,"section":"单词","ru":"блю́до","zh":"盘子；一道菜"},{"id":"L9-68","lesson":9,"section":"单词","ru":"хозя́йка","zh":"女主人"},{"id":"L9-69","lesson":9,"section":"单词","ru":"спекта́кль","zh":"[阳]（演出的）戏剧"},{"id":"L9-70","lesson":9,"section":"单词","ru":"сериа́л","zh":"（电影或电视）系列片；连续剧"},{"id":"L9-71","lesson":9,"section":"单词","ru":"дли́нный","zh":"长的"},{"id":"L9-72","lesson":9,"section":"单词","ru":"ску́чный","zh":"枯燥无味的；无聊的"},{"id":"L9-73","lesson":9,"section":"单词","ru":"Дина́мо","zh":"狄纳莫队"},{"id":"L9-74","lesson":9,"section":"单词","ru":"понеде́льник","zh":"星期一"},{"id":"L9-75","lesson":9,"section":"单词","ru":"вто́рник","zh":"星期二"},{"id":"L9-76","lesson":9,"section":"单词","ru":"среда́","zh":"星期三"},{"id":"L9-77","lesson":9,"section":"单词","ru":"четве́рг","zh":"星期四"},{"id":"L9-78","lesson":9,"section":"单词","ru":"пя́тница","zh":"星期五"},{"id":"L9-79","lesson":9,"section":"单词","ru":"суббо́та","zh":"星期六"},{"id":"L9-80","lesson":9,"section":"单词","ru":"Интерне́т","zh":"因特网"},{"id":"L9-81","lesson":9,"section":"单词","ru":"рису́нок","zh":"图画；插图"},{"id":"L9-82","lesson":9,"section":"单词","ru":"поэ́тому","zh":"[副]所以"},{"id":"L9-83","lesson":9,"section":"单词","ru":"спорти́вный","zh":"运动的"},{"id":"L9-84","lesson":9,"section":"单词","ru":"купи́ть","zh":"[完]买"},{"id":"L9-85","lesson":9,"section":"单词","ru":"поменя́ть","zh":"[完]交换；兑换"},{"id":"L9-86","lesson":9,"section":"单词","ru":"проду́кт","zh":"食品"},{"id":"L9-87","lesson":9,"section":"单词","ru":"за́нят, -та́, -ты","zh":"忙"},{"id":"L9-88","lesson":9,"section":"单词","ru":"контро́льный","zh":"检查的"},{"id":"L9-89","lesson":9,"section":"单词","ru":"контро́льная рабо́та","zh":"测验"},{"id":"L9-90","lesson":9,"section":"单词","ru":"чуть-чуть","zh":"[副]稍微；一点点"},{"id":"L9-91","lesson":9,"section":"单词","ru":"матема́тика","zh":"数学"},{"id":"L9-92","lesson":9,"section":"人名","ru":"Жан","zh":"让（男）"},{"id":"L9-93","lesson":9,"section":"人名","ru":"Джейн","zh":"简（女）"},{"id":"L9-94","lesson":9,"section":"人名","ru":"Ло́ра","zh":"罗拉（女）"},{"id":"L9-95","lesson":9,"section":"人名","ru":"Ве́ра","zh":"薇拉（女）"},{"id":"L9-96","lesson":9,"section":"人名","ru":"Та́ня","zh":"塔尼娅（女）"},{"id":"L9-97","lesson":9,"section":"人名","ru":"Дюма́","zh":"仲马（法国作家）"},{"id":"L9-98","lesson":9,"section":"人名","ru":"Лю Янь","zh":"刘延"},{"id":"L9-99","lesson":9,"section":"地名","ru":"Испа́ния","zh":"西班牙"},{"id":"L10-1","lesson":10,"section":"单词","ru":"молодёжный","zh":"青年的；年轻人的"},{"id":"L10-2","lesson":10,"section":"单词","ru":"отли́чно","zh":"[副]极好；优秀地"},{"id":"L10-3","lesson":10,"section":"单词","ru":"ра́ньше","zh":"[副]从前；过去"},{"id":"L10-4","lesson":10,"section":"单词","ru":"тепе́рь","zh":"[副]现在"},{"id":"L10-5","lesson":10,"section":"单词","ru":"занима́ться","zh":"[未]学习；做功课"},{"id":"L10-6","lesson":10,"section":"单词","ru":"пото́м","zh":"[副]以后，后来"},{"id":"L10-7","lesson":10,"section":"单词","ru":"спать","zh":"[未]睡觉"},{"id":"L10-8","lesson":10,"section":"单词","ru":"вчера́","zh":"[副]昨天"},{"id":"L10-9","lesson":10,"section":"单词","ru":"никогда́","zh":"[副]（用于否定句）永（不）"},{"id":"L10-10","lesson":10,"section":"单词","ru":"позавчера́","zh":"[副]前天"},{"id":"L10-11","lesson":10,"section":"单词","ru":"посо́льство","zh":"使馆"},{"id":"L10-12","lesson":10,"section":"单词","ru":"истори́ческий","zh":"历史的"},{"id":"L10-13","lesson":10,"section":"单词","ru":"па́мятник","zh":"纪念碑；文物，遗迹"},{"id":"L10-14","lesson":10,"section":"单词","ru":"бо́лен (-льна́, -льно́, -льны́)","zh":"生病"},{"id":"L10-15","lesson":10,"section":"单词","ru":"собра́ние","zh":"会，会议"},{"id":"L10-16","lesson":10,"section":"单词","ru":"заня́тие","zh":"课，上课"},{"id":"L10-17","lesson":10,"section":"单词","ru":"переда́ча","zh":"转交；广播；广播节目"},{"id":"L10-18","lesson":10,"section":"单词","ru":"жаль","zh":"[副]遗憾，可惜"},{"id":"L10-19","lesson":10,"section":"单词","ru":"ве́чер","zh":"晚会；晚上"},{"id":"L10-20","lesson":10,"section":"单词","ru":"у́жин","zh":"晚饭"},{"id":"L10-21","lesson":10,"section":"单词","ru":"неда́вно","zh":"[副]不久前"},{"id":"L10-22","lesson":10,"section":"单词","ru":"совреме́нник","zh":"同时代的人；现代人"},{"id":"L10-23","lesson":10,"section":"单词","ru":"люби́мый","zh":"喜欢的；受爱戴的"},{"id":"L10-24","lesson":10,"section":"单词","ru":"арти́стка","zh":"女演员"},{"id":"L10-25","lesson":10,"section":"单词","ru":"ви́деть","zh":"[未]看见"},{"id":"L10-26","lesson":10,"section":"单词","ru":"худо́жник","zh":"艺术家；画家"},{"id":"L10-27","lesson":10,"section":"单词","ru":"идти́","zh":"[未，定向]走，行走"},{"id":"L10-28","lesson":10,"section":"单词","ru":"е́хать","zh":"[未，定向]（乘车）去，来"},{"id":"L10-29","lesson":10,"section":"单词","ru":"куда́","zh":"[副]到哪里；往何处"},{"id":"L10-30","lesson":10,"section":"单词","ru":"зоопа́рк","zh":"动物园"},{"id":"L10-31","lesson":10,"section":"单词","ru":"ходи́ть","zh":"[未，不定向]去，往"},{"id":"L10-32","lesson":10,"section":"单词","ru":"е́здить","zh":"[未，不定向]（乘车、船等）去，来"},{"id":"L10-33","lesson":10,"section":"单词","ru":"никуда́","zh":"[副]哪里也（不），任何地方也（不）"},{"id":"L10-34","lesson":10,"section":"单词","ru":"туда́","zh":"[副]往那里；去那边"},{"id":"L10-35","lesson":10,"section":"单词","ru":"сюда́","zh":"[副]到这里；往这儿"},{"id":"L10-36","lesson":10,"section":"单词","ru":"домо́й","zh":"[副]回家；往家里"},{"id":"L10-37","lesson":10,"section":"单词","ru":"гора́","zh":"山"},{"id":"L10-38","lesson":10,"section":"单词","ru":"по́езд","zh":"火车"},{"id":"L10-39","lesson":10,"section":"单词","ru":"велосипе́д","zh":"自行车"},{"id":"L10-40","lesson":10,"section":"单词","ru":"такси́","zh":"[不变，中]出租车"},{"id":"L10-41","lesson":10,"section":"单词","ru":"ле́то","zh":"夏天"},{"id":"L10-42","lesson":10,"section":"单词","ru":"весна́","zh":"春天"},{"id":"L10-43","lesson":10,"section":"单词","ru":"зима́","zh":"冬天"},{"id":"L10-44","lesson":10,"section":"单词","ru":"год","zh":"年"},{"id":"L10-45","lesson":10,"section":"单词","ru":"времена́ го́да","zh":"季节"},{"id":"L10-46","lesson":10,"section":"单词","ru":"краси́во","zh":"[副]美丽地；漂亮地"},{"id":"L10-47","lesson":10,"section":"单词","ru":"загора́ть","zh":"[未]晒黑；晒太阳"},{"id":"L10-48","lesson":10,"section":"单词","ru":"пла́вать","zh":"[未]游，游泳"},{"id":"L10-49","lesson":10,"section":"单词","ru":"роди́ться","zh":"[完，未]出生"},{"id":"L10-50","lesson":10,"section":"单词","ru":"сча́стлив (-ва, -вы)","zh":"幸福"},{"id":"L10-51","lesson":10,"section":"单词","ru":"фотографи́ровать","zh":"[未]拍照，照相"},{"id":"L10-52","lesson":10,"section":"单词","ru":"краса́вица","zh":"美人；美丽的姑娘"},{"id":"L10-53","lesson":10,"section":"单词","ru":"быва́ть","zh":"[未]常有，常是"},{"id":"L10-54","lesson":10,"section":"单词","ru":"гости́ная","zh":"客厅；接待室"},{"id":"L10-55","lesson":10,"section":"单词","ru":"кабине́т","zh":"办公室；书房"},{"id":"L10-56","lesson":10,"section":"单词","ru":"пу́шкинский","zh":"普希金的"},{"id":"L10-57","lesson":10,"section":"单词","ru":"пу́шкинские места́","zh":"普希金工作、生活过的地方"},{"id":"L10-58","lesson":10,"section":"单词","ru":"встре́тить","zh":"[完]遇见，迎接"},{"id":"L10-59","lesson":10,"section":"单词","ru":"пригласи́ть","zh":"[完]邀请"},{"id":"L10-60","lesson":10,"section":"单词","ru":"ско́лько лет, ско́лько зим","zh":"很久没见面了；久违久违"},{"id":"L10-61","lesson":10,"section":"单词","ru":"случа́йно","zh":"[副]偶然"},{"id":"L10-62","lesson":10,"section":"单词","ru":"гость","zh":"[阳]客人"},{"id":"L10-63","lesson":10,"section":"单词","ru":"недо́рого","zh":"[副]不贵"},{"id":"L10-64","lesson":10,"section":"人名","ru":"Лю Шо","zh":"刘硕"},{"id":"L10-65","lesson":10,"section":"人名","ru":"Алекса́ндр","zh":"亚历山大"},{"id":"L10-66","lesson":10,"section":"人名","ru":"Ната́лья Гончаро́ва","zh":"娜塔丽娅·冈察洛娃"},{"id":"L10-67","lesson":10,"section":"地名","ru":"Оде́сса","zh":"敖德萨"},{"id":"L11-1","lesson":11,"section":"单词","ru":"пешко́м","zh":"[副]徒步；步行"},{"id":"L11-2","lesson":11,"section":"单词","ru":"сде́лать","zh":"[完]做"},{"id":"L11-3","lesson":11,"section":"单词","ru":"написа́ть","zh":"[完]写"},{"id":"L11-4","lesson":11,"section":"单词","ru":"положи́ть","zh":"[完]放进，放入"},{"id":"L11-5","lesson":11,"section":"单词","ru":"посмотре́ть","zh":"[完]观看，参观；望，看"},{"id":"L11-6","lesson":11,"section":"单词","ru":"пригото́вить","zh":"[完]准备；做饭"},{"id":"L11-7","lesson":11,"section":"单词","ru":"узна́ть","zh":"[完]得知；打听"},{"id":"L11-8","lesson":11,"section":"单词","ru":"раз","zh":"次"},{"id":"L11-9","lesson":11,"section":"单词","ru":"ме́сяц","zh":"月（份）"},{"id":"L11-10","lesson":11,"section":"单词","ru":"поря́док","zh":"秩序，次序"},{"id":"L11-11","lesson":11,"section":"单词","ru":"всё в поря́дке","zh":"一切就绪，一切都好"},{"id":"L11-12","lesson":11,"section":"单词","ru":"реша́ть [未] // реши́ть [完]","zh":"解决"},{"id":"L11-13","lesson":11,"section":"单词","ru":"зада́ча","zh":"任务；问题"},{"id":"L11-14","lesson":11,"section":"单词","ru":"пока́зывать [未] // показа́ть [完]","zh":"给……看……；使参观"},{"id":"L11-15","lesson":11,"section":"单词","ru":"пра́вильный","zh":"正确的；对的"},{"id":"L11-16","lesson":11,"section":"单词","ru":"отве́т","zh":"回答"},{"id":"L11-17","lesson":11,"section":"单词","ru":"до́лго","zh":"[副]很久"},{"id":"L11-18","lesson":11,"section":"单词","ru":"послу́шать","zh":"[完]听"},{"id":"L11-19","lesson":11,"section":"单词","ru":"есть [未] // съесть [完]","zh":"吃饭；吃东西"},{"id":"L11-20","lesson":11,"section":"单词","ru":"пить [未] // вы́пить [完]","zh":"喝，饮"},{"id":"L11-21","lesson":11,"section":"单词","ru":"голо́дный","zh":"饥饿"},{"id":"L11-22","lesson":11,"section":"单词","ru":"повтори́ть","zh":"[完]重复；复习"},{"id":"L11-23","lesson":11,"section":"单词","ru":"сказа́ть","zh":"[完]说，讲"},{"id":"L11-24","lesson":11,"section":"单词","ru":"вы́учить","zh":"[完]读熟；学会"},{"id":"L11-25","lesson":11,"section":"单词","ru":"кассе́та","zh":"盒式录音带"},{"id":"L11-26","lesson":11,"section":"单词","ru":"покупа́ть [未] // купи́ть [完]","zh":"买"},{"id":"L11-27","lesson":11,"section":"单词","ru":"куда́-нибудь","zh":"[副]随便往何处，不管到哪里"},{"id":"L11-28","lesson":11,"section":"单词","ru":"забыва́ть [未] // забы́ть [完]","zh":"忘记"},{"id":"L11-29","lesson":11,"section":"单词","ru":"пойти́","zh":"[完]开始走；开始去"},{"id":"L11-30","lesson":11,"section":"单词","ru":"пое́хать","zh":"[完]（乘车、马、船等）开始走；开始去"},{"id":"L11-31","lesson":11,"section":"单词","ru":"ска́зка","zh":"童话"},{"id":"L11-32","lesson":11,"section":"单词","ru":"посади́ть","zh":"[完]让……坐下；种植，栽种"},{"id":"L11-33","lesson":11,"section":"单词","ru":"дед","zh":"祖父；老爷爷"},{"id":"L11-34","lesson":11,"section":"单词","ru":"ре́па","zh":"（小）芜菁"},{"id":"L11-35","lesson":11,"section":"单词","ru":"расти́ [未] // вы́расти [完]","zh":"生长"},{"id":"L11-36","lesson":11,"section":"单词","ru":"тащи́ть [未] // вы́тащить [完]","zh":"拉出，拔出"},{"id":"L11-37","lesson":11,"section":"单词","ru":"звать [未] // позва́ть [完]","zh":"召唤；邀请"},{"id":"L11-38","lesson":11,"section":"单词","ru":"ба́бка","zh":"奶奶；姥姥"},{"id":"L11-39","lesson":11,"section":"单词","ru":"вну́чка","zh":"孙女；外孙女"},{"id":"L11-40","lesson":11,"section":"单词","ru":"мы́шка","zh":"（小）老鼠"},{"id":"L11-41","lesson":11,"section":"单词","ru":"дикта́нт","zh":"听写"},{"id":"L11-42","lesson":11,"section":"单词","ru":"фрукт (常用复数 фру́кты)","zh":"水果；鲜果"},{"id":"L11-43","lesson":11,"section":"单词","ru":"вку́сный","zh":"可口的，好吃的"},{"id":"L11-44","lesson":11,"section":"单词","ru":"опа́здывать [未] // опозда́ть [完]","zh":"迟到"},{"id":"L11-45","lesson":11,"section":"单词","ru":"кото́рый","zh":"[代]第几"},{"id":"L11-46","lesson":11,"section":"单词","ru":"час","zh":"小时"},{"id":"L11-47","lesson":11,"section":"单词","ru":"недо́лго","zh":"[副]（时间）不长地，短时间地"},{"id":"L11-48","lesson":11,"section":"单词","ru":"полчаса́","zh":"半小时"},{"id":"L11-49","lesson":11,"section":"单词","ru":"лечь","zh":"[完]躺下；睡下"},{"id":"L11-50","lesson":11,"section":"单词","ru":"хоте́ть","zh":"[未]想；希望"},{"id":"L11-51","lesson":11,"section":"单词","ru":"свой, своя́, своё, свои́","zh":"[代]自己的"},{"id":"L11-52","lesson":11,"section":"单词","ru":"попуга́й","zh":"鹦鹉"},{"id":"L11-53","lesson":11,"section":"单词","ru":"проверя́ть [未] // прове́рить [完]","zh":"检查；考验"},{"id":"L11-54","lesson":11,"section":"单词","ru":"рожде́ние","zh":"出生；诞生"},{"id":"L11-55","lesson":11,"section":"单词","ru":"день рожде́ния","zh":"生日"},{"id":"L11-56","lesson":11,"section":"单词","ru":"мочь [未] // смочь [完]","zh":"能，能够；有能力"},{"id":"L11-57","lesson":11,"section":"单词","ru":"к","zh":"[前]（三格）（表示方向）朝，向；在……时间之前"},{"id":"L11-58","lesson":11,"section":"单词","ru":"дека́н","zh":"系主任"},{"id":"L11-59","lesson":11,"section":"单词","ru":"далеко́","zh":"[副]远"},{"id":"L11-60","lesson":11,"section":"单词","ru":"бана́н","zh":"香蕉"},{"id":"L11-61","lesson":11,"section":"单词","ru":"ве́тер","zh":"风"},{"id":"L11-62","lesson":11,"section":"单词","ru":"дождь","zh":"[阳]雨"},{"id":"L11-63","lesson":11,"section":"单词","ru":"недалеко́","zh":"[副]不远"},{"id":"L11-64","lesson":11,"section":"单词","ru":"замеча́тельно","zh":"[副]好极了；出色地"},{"id":"L11-65","lesson":11,"section":"单词","ru":"цветно́й","zh":"彩色的"},{"id":"L11-66","lesson":11,"section":"单词","ru":"бульва́р","zh":"（城市中的）林阴道；林阴道式的街心花园"},{"id":"L11-67","lesson":11,"section":"单词","ru":"па́спорт","zh":"公民证；护照"},{"id":"L11-68","lesson":11,"section":"单词","ru":"пра́здник","zh":"节日"},{"id":"L11-69","lesson":11,"section":"单词","ru":"встреча́ться [未] // встре́титься [完]","zh":"相遇，会见"},{"id":"L11-70","lesson":11,"section":"单词","ru":"удо́бно","zh":"[副]舒适地；方便地"},{"id":"L11-71","lesson":11,"section":"单词","ru":"кло́ун","zh":"小丑；丑角"},{"id":"L11-72","lesson":11,"section":"单词","ru":"называ́ться","zh":"[未]叫做，称作"},{"id":"L11-73","lesson":11,"section":"单词","ru":"иде́я","zh":"主意；想法"},{"id":"L11-74","lesson":11,"section":"单词","ru":"отдохну́ть","zh":"[完]休息"},{"id":"L11-75","lesson":11,"section":"单词","ru":"план","zh":"计划"},{"id":"L11-76","lesson":11,"section":"单词","ru":"меня́ть [未] // поменя́ть [完]","zh":"兑换，交换"},{"id":"L11-77","lesson":11,"section":"单词","ru":"уста́ть","zh":"[完]感到疲乏，疲倦"},{"id":"L11-78","lesson":11,"section":"俄罗斯人姓","ru":"Верна́дский","zh":"韦尔纳茨基"},{"id":"L11-79","lesson":11,"section":"俄罗斯人姓","ru":"Нику́лин","zh":"尼库林"},{"id":"L11-80","lesson":11,"section":"地名","ru":"Мадри́д","zh":"马德里"},{"id":"L11-81","lesson":11,"section":"地名","ru":"Влади́мир","zh":"弗拉基米尔"},{"id":"L11-82","lesson":11,"section":"地名","ru":"Чёрное мо́ре","zh":"黑海"},{"id":"L11-83","lesson":11,"section":"地名","ru":"Крым","zh":"克里米亚"},{"id":"L12-1","lesson":12,"section":"单词","ru":"взять","zh":"[完]拿，取；买"},{"id":"L12-2","lesson":12,"section":"单词","ru":"поня́ть","zh":"[完]懂，明白"},{"id":"L12-3","lesson":12,"section":"单词","ru":"янва́рь","zh":"一月"},{"id":"L12-4","lesson":12,"section":"单词","ru":"февра́ль","zh":"二月"},{"id":"L12-5","lesson":12,"section":"单词","ru":"март","zh":"三月"},{"id":"L12-6","lesson":12,"section":"单词","ru":"апре́ль","zh":"四月"},{"id":"L12-7","lesson":12,"section":"单词","ru":"май","zh":"五月"},{"id":"L12-8","lesson":12,"section":"单词","ru":"ию́нь","zh":"六月"},{"id":"L12-9","lesson":12,"section":"单词","ru":"ию́ль","zh":"七月"},{"id":"L12-10","lesson":12,"section":"单词","ru":"а́вгуст","zh":"八月"},{"id":"L12-11","lesson":12,"section":"单词","ru":"сентя́брь","zh":"九月"},{"id":"L12-12","lesson":12,"section":"单词","ru":"октя́брь","zh":"十月"},{"id":"L12-13","lesson":12,"section":"单词","ru":"ноя́брь","zh":"十一月"},{"id":"L12-14","lesson":12,"section":"单词","ru":"дека́брь","zh":"十二月"},{"id":"L12-15","lesson":12,"section":"单词","ru":"согла́сен (-сна, -сны)","zh":"同意；答应"},{"id":"L12-16","lesson":12,"section":"单词","ru":"докуме́нт","zh":"证件；证明文件"},{"id":"L12-17","lesson":12,"section":"单词","ru":"не то́лько, но и","zh":"不仅，而且"},{"id":"L12-18","lesson":12,"section":"单词","ru":"проездно́й","zh":"（乘车、船等）行路用的"},{"id":"L12-19","lesson":12,"section":"单词","ru":"не́сколько","zh":"[数，副]几，几个，一些"},{"id":"L12-20","lesson":12,"section":"单词","ru":"снача́ла","zh":"[副]（首）先，起初"},{"id":"L12-21","lesson":12,"section":"单词","ru":"си́льный","zh":"有力的；强的"},{"id":"L12-22","lesson":12,"section":"单词","ru":"энциклопе́дия","zh":"百科全书"},{"id":"L12-23","lesson":12,"section":"单词","ru":"музыка́льный центр","zh":"音响组合"},{"id":"L12-24","lesson":12,"section":"单词","ru":"ли́шний","zh":"多余的；剩余的"},{"id":"L12-25","lesson":12,"section":"单词","ru":"самолёт","zh":"飞机"},{"id":"L12-26","lesson":12,"section":"单词","ru":"отли́чный","zh":"极好的；优秀的"},{"id":"L12-27","lesson":12,"section":"单词","ru":"мла́дший","zh":"年幼的；岁数较小的"},{"id":"L12-28","lesson":12,"section":"单词","ru":"с","zh":"[前]（二格）自，从，由"},{"id":"L12-29","lesson":12,"section":"单词","ru":"из","zh":"[前]（二格）自，由，从……里（往外）"},{"id":"L12-30","lesson":12,"section":"单词","ru":"отку́да","zh":"[前]（二格）从……地方来"},{"id":"L12-31","lesson":12,"section":"单词","ru":"прие́хать","zh":"[完]（乘车、马、船）来到"},{"id":"L12-32","lesson":12,"section":"单词","ru":"прийти́","zh":"[完]走到；来到"},{"id":"L12-33","lesson":12,"section":"单词","ru":"рабо́та","zh":"工作；工作地点"},{"id":"L12-34","lesson":12,"section":"单词","ru":"спу́тник","zh":"同路人；旅伴"},{"id":"L12-35","lesson":12,"section":"单词","ru":"отту́да","zh":"[副]从那里"},{"id":"L12-36","lesson":12,"section":"单词","ru":"лека́рство","zh":"药；药品"},{"id":"L12-37","lesson":12,"section":"单词","ru":"отсю́да","zh":"[副]从这里，从此地"},{"id":"L12-38","lesson":12,"section":"单词","ru":"танцева́ть [未] // потанцева́ть [完]","zh":"跳舞"},{"id":"L12-39","lesson":12,"section":"单词","ru":"посыла́ть [未] // посла́ть [完]","zh":"寄出；派遣"},{"id":"L12-40","lesson":12,"section":"单词","ru":"бассе́йн","zh":"游泳池"},{"id":"L12-41","lesson":12,"section":"单词","ru":"переводи́ть [未] // перевести́ [完]","zh":"翻译"},{"id":"L12-42","lesson":12,"section":"单词","ru":"спортза́л","zh":"体育馆；健身房"},{"id":"L12-43","lesson":12,"section":"单词","ru":"ру́сско-англи́йский","zh":"俄英的"},{"id":"L12-44","lesson":12,"section":"单词","ru":"пода́рок","zh":"礼品，礼物"},{"id":"L12-45","lesson":12,"section":"单词","ru":"вокза́л","zh":"火车站"},{"id":"L12-46","lesson":12,"section":"单词","ru":"самова́р","zh":"俄式茶炊"},{"id":"L12-47","lesson":12,"section":"单词","ru":"конфе́та","zh":"糖果"},{"id":"L12-48","lesson":12,"section":"单词","ru":"ры́нок","zh":"市场"},{"id":"L12-49","lesson":12,"section":"单词","ru":"медве́дь","zh":"[阳]熊"},{"id":"L12-50","lesson":12,"section":"单词","ru":"медве́дица","zh":"母熊"},{"id":"L12-51","lesson":12,"section":"单词","ru":"медвежо́нок","zh":"小熊；幼熊"},{"id":"L12-52","lesson":12,"section":"单词","ru":"испуга́ться","zh":"[完]害怕"},{"id":"L12-53","lesson":12,"section":"单词","ru":"лес","zh":"森林"},{"id":"L12-54","lesson":12,"section":"单词","ru":"таре́лка","zh":"盘子"},{"id":"L12-55","lesson":12,"section":"单词","ru":"крова́ть","zh":"[阴]床"},{"id":"L12-56","lesson":12,"section":"单词","ru":"вокру́г","zh":"[副]周围，四周"},{"id":"L12-57","lesson":12,"section":"单词","ru":"побежа́ть","zh":"[完]跑起来；跑去"},{"id":"L12-58","lesson":12,"section":"单词","ru":"бежа́ть","zh":"[未]跑；奔跑"},{"id":"L12-59","lesson":12,"section":"单词","ru":"прибежа́ть","zh":"[完]跑到；跑来"},{"id":"L12-60","lesson":12,"section":"单词","ru":"зи́мний","zh":"冬天的；冬天用的"},{"id":"L12-61","lesson":12,"section":"单词","ru":"ле́тний","zh":"夏天的；夏季的"},{"id":"L12-62","lesson":12,"section":"单词","ru":"оптими́ст","zh":"乐观主义者"},{"id":"L12-63","lesson":12,"section":"单词","ru":"пессими́ст","zh":"悲观主义者"},{"id":"L12-64","lesson":12,"section":"单词","ru":"сати́ра","zh":"讽刺；讥讽"},{"id":"L12-65","lesson":12,"section":"单词","ru":"небольшо́й","zh":"不大的"},{"id":"L12-66","lesson":12,"section":"单词","ru":"удо́бный","zh":"舒适的；方便的"},{"id":"L12-67","lesson":12,"section":"单词","ru":"сосе́д","zh":"邻居；邻座的人"},{"id":"L12-68","lesson":12,"section":"单词","ru":"во-пе́рвых","zh":"第一；第一点；首先"},{"id":"L12-69","lesson":12,"section":"单词","ru":"во-вторы́х","zh":"第二；第二点；其次"},{"id":"L12-70","lesson":12,"section":"单词","ru":"борщ","zh":"红菜汤"},{"id":"L12-71","lesson":12,"section":"单词","ru":"холо́дный","zh":"冷的；寒冷的"},{"id":"L12-72","lesson":12,"section":"单词","ru":"снег","zh":"雪"},{"id":"L12-73","lesson":12,"section":"单词","ru":"лифт","zh":"电梯"},{"id":"L12-74","lesson":12,"section":"单词","ru":"неудо́бно","zh":"[副]不方便"},{"id":"L12-75","lesson":12,"section":"单词","ru":"холоди́льник","zh":"冰箱"},{"id":"L12-76","lesson":12,"section":"单词","ru":"гро́мко","zh":"[副]大声地；响亮地"},{"id":"L12-77","lesson":12,"section":"单词","ru":"рок-му́зыка","zh":"摇滚乐"},{"id":"L12-78","lesson":12,"section":"单词","ru":"о́чередь","zh":"[阴]次序，顺序"},{"id":"L12-79","lesson":12,"section":"单词","ru":"случи́ться","zh":"[完]发生；出现"},{"id":"L12-80","lesson":12,"section":"单词","ru":"температу́ра","zh":"温度；体温"},{"id":"L12-81","lesson":12,"section":"单词","ru":"боле́ть, боли́т, боля́т","zh":"[未]疼痛"},{"id":"L12-82","lesson":12,"section":"单词","ru":"голова́","zh":"头，脑袋"},{"id":"L12-83","lesson":12,"section":"单词","ru":"зени́т","zh":"天顶；顶点，顶峰"},{"id":"L12-84","lesson":12,"section":"单词","ru":"к сожале́нию","zh":"很抱歉；很遗憾"},{"id":"L12-85","lesson":12,"section":"单词","ru":"ра́зный","zh":"不一样的；各种各样的"},{"id":"L12-86","lesson":12,"section":"单词","ru":"послеза́втра","zh":"[副]后天"},{"id":"L12-87","lesson":12,"section":"单词","ru":"сдать","zh":"[完]考试（及格）；交付，移交"},{"id":"L12-88","lesson":12,"section":"单词","ru":"экза́мен","zh":"考试"},{"id":"L12-89","lesson":12,"section":"单词","ru":"слон","zh":"象"},{"id":"L12-90","lesson":12,"section":"单词","ru":"ключ","zh":"钥匙"},{"id":"L12-91","lesson":12,"section":"人名","ru":"Ко́стас","zh":"科斯塔斯（男）"},{"id":"L12-92","lesson":12,"section":"人名","ru":"Михаи́л","zh":"米哈伊尔（男）"},{"id":"L12-93","lesson":12,"section":"人名","ru":"Луи́с","zh":"路易斯（男）"},{"id":"L12-94","lesson":12,"section":"人名","ru":"Ма́рта","zh":"玛尔塔（女）"},{"id":"L12-95","lesson":12,"section":"人名","ru":"Андре́й","zh":"安德列（男）"},{"id":"L12-96","lesson":12,"section":"人名","ru":"Ма́ша","zh":"玛莎（Мари́я 的小名）"},{"id":"L12-97","lesson":12,"section":"地名","ru":"Кипр","zh":"塞浦路斯"},{"id":"L12-98","lesson":12,"section":"地名","ru":"Камча́тка","zh":"勘察加"},{"id":"L12-99","lesson":12,"section":"地名","ru":"Герма́ния","zh":"德国"},{"id":"L12-100","lesson":12,"section":"地名","ru":"Ва́шингтон","zh":"华盛顿"},{"id":"L12-101","lesson":12,"section":"地名","ru":"Украи́на","zh":"乌克兰"},{"id":"L12-102","lesson":12,"section":"地名","ru":"Ки́ев","zh":"基辅"},{"id":"L12-103","lesson":12,"section":"地名","ru":"Ту́ла","zh":"图拉"},{"id":"L12-104","lesson":12,"section":"地名","ru":"Псков","zh":"普斯科夫"},{"id":"L12-105","lesson":12,"section":"地名","ru":"Калу́га","zh":"卡卢加"},{"id":"L12-106","lesson":12,"section":"地名","ru":"Тверь","zh":"特维尔市"},{"id":"L13-1","lesson":13,"section":"单词","ru":"мо́жет быть","zh":"可能"},{"id":"L13-2","lesson":13,"section":"单词","ru":"по́здно","zh":"[副]（很）晚；（很）迟"},{"id":"L13-3","lesson":13,"section":"单词","ru":"аэропо́рт","zh":"机场"},{"id":"L13-4","lesson":13,"section":"单词","ru":"чу́вствовать","zh":"[未]感觉；觉得"},{"id":"L13-5","lesson":13,"section":"单词","ru":"доро́га","zh":"路，道路；路途"},{"id":"L13-6","lesson":13,"section":"单词","ru":"студе́нческий","zh":"大学生的"},{"id":"L13-7","lesson":13,"section":"单词","ru":"реда́кция","zh":"编辑部"},{"id":"L13-8","lesson":13,"section":"单词","ru":"Олимпи́йский","zh":"奥运会的"},{"id":"L13-9","lesson":13,"section":"单词","ru":"Олимпи́йские и́гры","zh":"奥运会"},{"id":"L13-10","lesson":13,"section":"单词","ru":"спра́шивать [未] // спроси́ть [完]","zh":"问"},{"id":"L13-11","lesson":13,"section":"单词","ru":"серьёзный","zh":"认真的；严肃的"},{"id":"L13-12","lesson":13,"section":"单词","ru":"у́мный","zh":"聪明的"},{"id":"L13-13","lesson":13,"section":"单词","ru":"телевизио́нный","zh":"电视的"},{"id":"L13-14","lesson":13,"section":"单词","ru":"телезри́тель","zh":"[阳]电视观众"},{"id":"L13-15","lesson":13,"section":"单词","ru":"игро́к","zh":"参加游戏（比赛）的人；选手"},{"id":"L13-16","lesson":13,"section":"单词","ru":"наприме́р","zh":"[插]比如"},{"id":"L13-17","lesson":13,"section":"单词","ru":"нача́ть","zh":"[完]开始"},{"id":"L13-18","lesson":13,"section":"单词","ru":"отвеча́ть [未] // отве́тить [完]","zh":"回答"},{"id":"L13-19","lesson":13,"section":"单词","ru":"вопро́с","zh":"问题"},{"id":"L13-20","lesson":13,"section":"单词","ru":"телегра́мма","zh":"电报"},{"id":"L13-21","lesson":13,"section":"单词","ru":"прогно́з","zh":"预报"},{"id":"L13-22","lesson":13,"section":"单词","ru":"Дог-шо́у","zh":"狗秀"},{"id":"L13-23","lesson":13,"section":"单词","ru":"ста́рший","zh":"年长的"},{"id":"L13-24","lesson":13,"section":"单词","ru":"тест","zh":"测验；测试"},{"id":"L13-25","lesson":13,"section":"单词","ru":"бы́стро","zh":"[副]快地；迅速地"},{"id":"L13-26","lesson":13,"section":"单词","ru":"лёгкий","zh":"轻的；容易的"},{"id":"L13-27","lesson":13,"section":"单词","ru":"мяч","zh":"球"},{"id":"L13-28","lesson":13,"section":"单词","ru":"весь","zh":"[代]全部；整个"},{"id":"L13-29","lesson":13,"section":"单词","ru":"войти́","zh":"[完]走进"},{"id":"L13-30","lesson":13,"section":"单词","ru":"встава́ть [未] // встать [完]","zh":"起来；起床"},{"id":"L13-31","lesson":13,"section":"单词","ru":"буди́льник","zh":"闹钟"},{"id":"L13-32","lesson":13,"section":"单词","ru":"внима́тельно","zh":"[副]注意地；专心地"},{"id":"L13-33","lesson":13,"section":"单词","ru":"заря́дка","zh":"体操"},{"id":"L13-34","lesson":13,"section":"单词","ru":"дежу́рный","zh":"值班者"},{"id":"L13-35","lesson":13,"section":"单词","ru":"помога́ть [未] // помо́чь [完]","zh":"帮助"},{"id":"L13-36","lesson":13,"section":"单词","ru":"дари́ть [未] // подари́ть [完]","zh":"送；赠送"},{"id":"L13-37","lesson":13,"section":"单词","ru":"расска́зывать [未] // рассказа́ть [完]","zh":"讲述；叙述"},{"id":"L13-38","lesson":13,"section":"单词","ru":"дава́ть [未] // дать [完]","zh":"给"},{"id":"L13-39","lesson":13,"section":"单词","ru":"обяза́тельно","zh":"[副]一定"},{"id":"L13-40","lesson":13,"section":"单词","ru":"сам (сама́, са́ми)","zh":"[代]自己，本人；亲自"},{"id":"L13-41","lesson":13,"section":"单词","ru":"занима́ться спо́ртом","zh":"从事体育运动"},{"id":"L13-42","lesson":13,"section":"单词","ru":"фанта́стика","zh":"幻想；科幻作品"},{"id":"L13-43","lesson":13,"section":"单词","ru":"бо́льше всего́","zh":"最"},{"id":"L13-44","lesson":13,"section":"单词","ru":"пра́здничный","zh":"节日的；快乐的，高兴的"},{"id":"L13-45","lesson":13,"section":"单词","ru":"на́до","zh":"[谓语副词]应当；需要"},{"id":"L13-46","lesson":13,"section":"单词","ru":"ну́жно","zh":"需要，要有；（与动词不定式连用）应该，应当"},{"id":"L13-47","lesson":13,"section":"单词","ru":"литерату́рный","zh":"文学的"},{"id":"L13-48","lesson":13,"section":"单词","ru":"президе́нт","zh":"总统；总裁"},{"id":"L13-49","lesson":13,"section":"单词","ru":"выступа́ть [未] // вы́ступить [完]","zh":"发言；演出；出场参赛"},{"id":"L13-50","lesson":13,"section":"单词","ru":"ди́ктор","zh":"广播员；播音员"},{"id":"L13-51","lesson":13,"section":"单词","ru":"кни́жный","zh":"书的；书籍的"},{"id":"L13-52","lesson":13,"section":"单词","ru":"авто́граф","zh":"题词；签名"},{"id":"L13-53","lesson":13,"section":"单词","ru":"стихотворе́ние","zh":"（一首）诗"},{"id":"L13-54","lesson":13,"section":"单词","ru":"о́коло","zh":"[前]（二格）附近，旁边"},{"id":"L13-55","lesson":13,"section":"单词","ru":"е́сли","zh":"[连]如果"},{"id":"L13-56","lesson":13,"section":"单词","ru":"живо́тное","zh":"动物"},{"id":"L13-57","lesson":13,"section":"单词","ru":"пти́чий","zh":"鸟的；禽类的"},{"id":"L13-58","lesson":13,"section":"单词","ru":"плов","zh":"手抓饭"},{"id":"L13-59","lesson":13,"section":"人名","ru":"Евге́ний Евтуше́нко","zh":"叶甫盖尼·叶夫图申科（诗人）"},{"id":"L13-60","lesson":13,"section":"地名","ru":"Гре́ция","zh":"希腊"},{"id":"L14-1","lesson":14,"section":"单词","ru":"культу́ра","zh":"文化；文明"},{"id":"L14-2","lesson":14,"section":"单词","ru":"бланк","zh":"格式纸；表"},{"id":"L14-3","lesson":14,"section":"单词","ru":"ско́ро","zh":"[副]很快；迅速地"},{"id":"L14-4","lesson":14,"section":"单词","ru":"заказа́ть","zh":"[完]预定；定做；订购"},{"id":"L14-5","lesson":14,"section":"单词","ru":"но́мер","zh":"号；（宾馆）房间"},{"id":"L14-6","lesson":14,"section":"单词","ru":"проводи́ть","zh":"[完]伴送；陪行"},{"id":"L14-7","lesson":14,"section":"单词","ru":"с","zh":"[前]（五格）和，与；拿着，带着"},{"id":"L14-8","lesson":14,"section":"单词","ru":"знако́миться [未] // познако́миться [完]","zh":"认识，相识；了解，熟悉"},{"id":"L14-9","lesson":14,"section":"单词","ru":"стари́нный","zh":"古老的"},{"id":"L14-10","lesson":14,"section":"单词","ru":"ты́сяча","zh":"[数]千；一千"},{"id":"L14-11","lesson":14,"section":"单词","ru":"собо́р","zh":"教堂"},{"id":"L14-12","lesson":14,"section":"单词","ru":"монасты́рь","zh":"[阳]修道院；寺院"},{"id":"L14-13","lesson":14,"section":"单词","ru":"экскурсово́д","zh":"导游"},{"id":"L14-14","lesson":14,"section":"单词","ru":"разгова́ривать","zh":"[未]谈话；交谈"},{"id":"L14-15","lesson":14,"section":"单词","ru":"са́хар","zh":"糖"},{"id":"L14-16","lesson":14,"section":"单词","ru":"капу́ста","zh":"洋白菜，圆白菜"},{"id":"L14-17","lesson":14,"section":"单词","ru":"ку́рица","zh":"鸡"},{"id":"L14-18","lesson":14,"section":"单词","ru":"лимо́н","zh":"柠檬"},{"id":"L14-19","lesson":14,"section":"单词","ru":"шокола́д","zh":"巧克力"},{"id":"L14-20","lesson":14,"section":"单词","ru":"космона́вт","zh":"航天员，宇航员"},{"id":"L14-21","lesson":14,"section":"单词","ru":"перево́дчик","zh":"翻译"},{"id":"L14-22","lesson":14,"section":"单词","ru":"перево́дчица","zh":"女翻译"},{"id":"L14-23","lesson":14,"section":"单词","ru":"медсестра́","zh":"护士"},{"id":"L14-24","lesson":14,"section":"单词","ru":"ме́неджер","zh":"经理"},{"id":"L14-25","lesson":14,"section":"单词","ru":"фи́зик","zh":"物理学家；物理学工作者"},{"id":"L14-26","lesson":14,"section":"单词","ru":"исто́рик","zh":"历史学家；历史工作者"},{"id":"L14-27","lesson":14,"section":"单词","ru":"рисова́ть [未] // нарисова́ть [完]","zh":"素描、画（图画）"},{"id":"L14-28","lesson":14,"section":"单词","ru":"ва́жный","zh":"重要的；重大的"},{"id":"L14-29","lesson":14,"section":"单词","ru":"профе́ссия","zh":"职业"},{"id":"L14-30","lesson":14,"section":"单词","ru":"музыка́нт","zh":"音乐家"},{"id":"L14-31","lesson":14,"section":"单词","ru":"скри́пка","zh":"小提琴"},{"id":"L14-32","lesson":14,"section":"单词","ru":"ката́ться","zh":"[未]（乘车、马、船等）游玩；滑动"},{"id":"L14-33","lesson":14,"section":"单词","ru":"коньки́","zh":"[复]冰刀"},{"id":"L14-34","lesson":14,"section":"单词","ru":"ката́ться на конька́х","zh":"滑冰"},{"id":"L14-35","lesson":14,"section":"单词","ru":"пиани́но","zh":"[不变，中]钢琴"},{"id":"L14-36","lesson":14,"section":"单词","ru":"лы́жи","zh":"[复]滑雪板"},{"id":"L14-37","lesson":14,"section":"单词","ru":"ката́ться на лы́жах","zh":"滑雪"},{"id":"L14-38","lesson":14,"section":"单词","ru":"о (об)","zh":"[前]（六格）关于，有关"},{"id":"L14-39","lesson":14,"section":"单词","ru":"теоре́ма","zh":"定理"},{"id":"L14-40","lesson":14,"section":"单词","ru":"древнегре́ческий","zh":"古希腊的"},{"id":"L14-41","lesson":14,"section":"单词","ru":"фило́соф","zh":"哲学家"},{"id":"L14-42","lesson":14,"section":"单词","ru":"матема́тик","zh":"数学家；数学工作者"},{"id":"L14-43","lesson":14,"section":"单词","ru":"филосо́фия","zh":"哲学"},{"id":"L14-44","lesson":14,"section":"单词","ru":"век","zh":"世纪"},{"id":"L14-45","lesson":14,"section":"单词","ru":"э́ра","zh":"纪元"},{"id":"L14-46","lesson":14,"section":"单词","ru":"физио́лог","zh":"生物工作者"},{"id":"L14-47","lesson":14,"section":"单词","ru":"боле́ть","zh":"[未]生病"},{"id":"L14-48","lesson":14,"section":"单词","ru":"компози́тор","zh":"作曲家"},{"id":"L14-49","lesson":14,"section":"单词","ru":"князь","zh":"[阳]（罗斯时代的）公，王"},{"id":"L14-50","lesson":14,"section":"单词","ru":"нау́ка","zh":"科学"},{"id":"L14-51","lesson":14,"section":"单词","ru":"а́втор","zh":"作者"},{"id":"L14-52","lesson":14,"section":"单词","ru":"тра́нспорт","zh":"运输业；运输"},{"id":"L14-53","lesson":14,"section":"单词","ru":"сове́товать [未] // посове́товать [完]","zh":"建议；劝告；出主意"},{"id":"L14-54","lesson":14,"section":"单词","ru":"интересова́ться","zh":"[未]感兴趣"},{"id":"L14-55","lesson":14,"section":"单词","ru":"балери́на","zh":"芭蕾舞女演员"},{"id":"L14-56","lesson":14,"section":"单词","ru":"научи́ться","zh":"[完]学习，学"},{"id":"L14-57","lesson":14,"section":"单词","ru":"поздравля́ть","zh":"[未]祝贺；道喜"},{"id":"L14-58","lesson":14,"section":"单词","ru":"договори́ться","zh":"[完]商谈；商定"},{"id":"L14-59","lesson":14,"section":"单词","ru":"уме́ть","zh":"[未]会"},{"id":"L14-60","lesson":14,"section":"人名","ru":"На́стя","zh":"娜斯佳（女）"},{"id":"L14-61","lesson":14,"section":"人名","ru":"Тама́ра","zh":"塔玛拉（女）"},{"id":"L14-62","lesson":14,"section":"人名","ru":"Ли́дия","zh":"利季娅（女）"},{"id":"L14-63","lesson":14,"section":"人名","ru":"Ян Вей","zh":"杨伟"},{"id":"L14-64","lesson":14,"section":"人名","ru":"Ване́сса Мей","zh":"陈美"},{"id":"L14-65","lesson":14,"section":"人名","ru":"Пифаго́р","zh":"毕达哥拉斯"},{"id":"L14-66","lesson":14,"section":"人名","ru":"Альбе́рт Эйнште́йн","zh":"阿尔伯特·爱因斯坦"},{"id":"L14-67","lesson":14,"section":"人名","ru":"Э́рнест Резерфо́рд","zh":"欧内斯特·卢瑟福"},{"id":"L14-68","lesson":14,"section":"人名","ru":"Ива́н Петро́вич Па́влов","zh":"伊万·彼得洛维奇·巴甫洛夫"},{"id":"L14-69","lesson":14,"section":"人名","ru":"Алекса́ндр Порфи́рьевич Бороди́н","zh":"亚历山大·波尔菲里耶维奇·鲍罗廷"},{"id":"L14-70","lesson":14,"section":"人名","ru":"Вань Су","zh":"万素"},{"id":"L14-71","lesson":14,"section":"人名","ru":"Ломоно́сов","zh":"罗蒙诺索夫"},{"id":"L14-72","lesson":14,"section":"人名","ru":"Чайко́вский","zh":"柴可夫斯基"},{"id":"L14-73","lesson":14,"section":"人名","ru":"Менделе́ев","zh":"门捷列夫"},{"id":"L14-74","lesson":14,"section":"地名","ru":"Шереме́тьево","zh":"谢列梅杰沃机场"},{"id":"L15-1","lesson":15,"section":"单词","ru":"фонта́н","zh":"喷泉"},{"id":"L15-2","lesson":15,"section":"单词","ru":"ме́бель","zh":"[阴]家具"},{"id":"L15-3","lesson":15,"section":"单词","ru":"ма́сло","zh":"黄油"},{"id":"L15-4","lesson":15,"section":"单词","ru":"костю́м","zh":"服装；衣服；一套衣服（指男西服上衣和裤子或女上装和裙子）"},{"id":"L15-5","lesson":15,"section":"单词","ru":"дру́жба","zh":"友谊"},{"id":"L15-6","lesson":15,"section":"单词","ru":"дру́жный","zh":"友好的；和睦的"},{"id":"L15-7","lesson":15,"section":"单词","ru":"по́мощь","zh":"[阴]帮助"},{"id":"L15-8","lesson":15,"section":"单词","ru":"помо́щник","zh":"助手"},{"id":"L15-9","lesson":15,"section":"单词","ru":"писа́тель","zh":"[阳]作家；作者"},{"id":"L15-10","lesson":15,"section":"单词","ru":"дружи́ть","zh":"[未]相好"},{"id":"L15-11","lesson":15,"section":"单词","ru":"со́лнечный","zh":"太阳的；有阳光的"},{"id":"L15-12","lesson":15,"section":"单词","ru":"некраси́вый","zh":"不好看的"},{"id":"L15-13","lesson":15,"section":"单词","ru":"дождли́вый","zh":"多雨的"},{"id":"L15-14","lesson":15,"section":"单词","ru":"бутербро́д","zh":"（夹火腿等的）面包片；面包夹肉"},{"id":"L15-15","lesson":15,"section":"单词","ru":"колбаса́","zh":"香肠；灌肠"},{"id":"L15-16","lesson":15,"section":"单词","ru":"моло́чный","zh":"生产乳品的；乳白色的"},{"id":"L15-17","lesson":15,"section":"单词","ru":"фрукто́вый","zh":"水果的"},{"id":"L15-18","lesson":15,"section":"单词","ru":"гро́мкий","zh":"大声的"},{"id":"L15-19","lesson":15,"section":"单词","ru":"дневни́к","zh":"日记"},{"id":"L15-20","lesson":15,"section":"单词","ru":"моне́та","zh":"硬币；钱币"},{"id":"L15-21","lesson":15,"section":"单词","ru":"ико́на","zh":"圣像"},{"id":"L15-22","lesson":15,"section":"单词","ru":"архите́ктор","zh":"建筑师"},{"id":"L15-23","lesson":15,"section":"单词","ru":"архитекту́ра","zh":"建筑"},{"id":"L15-24","lesson":15,"section":"单词","ru":"моделье́р","zh":"时装设计师"},{"id":"L15-25","lesson":15,"section":"单词","ru":"организова́ть","zh":"[未，完]组织，建立"},{"id":"L15-26","lesson":15,"section":"单词","ru":"путеше́ствовать","zh":"[未]旅行；旅游"},{"id":"L15-27","lesson":15,"section":"单词","ru":"корреспонде́нт","zh":"新闻记者；通讯记者"},{"id":"L15-28","lesson":15,"section":"单词","ru":"секре́т","zh":"秘密"},{"id":"L15-29","lesson":15,"section":"单词","ru":"изуча́ть","zh":"[未]研究"},{"id":"L15-30","lesson":15,"section":"单词","ru":"рок-гру́ппа","zh":"摇滚乐队"},{"id":"L15-31","lesson":15,"section":"单词","ru":"да́же","zh":"[语]连……也，甚至……也"},{"id":"L15-32","lesson":15,"section":"单词","ru":"молодёжь","zh":"[阴，集]青年（们）"},{"id":"L15-33","lesson":15,"section":"单词","ru":"диск","zh":"唱盘；磁盘"},{"id":"L15-34","lesson":15,"section":"单词","ru":"ну́жный","zh":"需要的；必需的"},{"id":"L15-35","lesson":15,"section":"单词","ru":"по-мо́ему","zh":"依我看"},{"id":"L15-36","lesson":15,"section":"单词","ru":"после́дний","zh":"最后的；最新的"},{"id":"L15-37","lesson":15,"section":"人名","ru":"Пётр I","zh":"彼得一世"},{"id":"L15-38","lesson":15,"section":"地名","ru":"Я́лта","zh":"雅尔塔"},{"id":"L15-39","lesson":15,"section":"地名","ru":"Не́вский проспе́кт","zh":"涅瓦大街"},{"id":"L15-40","lesson":15,"section":"地名","ru":"Исаа́киевский собо́р","zh":"伊萨科夫教堂"},{"id":"L15-41","lesson":15,"section":"地名","ru":"Ита́лия","zh":"意大利"},{"id":"L15-42","lesson":15,"section":"地名","ru":"Владивосто́к","zh":"符拉迪沃斯托克（海参崴）"}];
+const LESSON_COUNTS = [44, 52, 73, 93, 67, 29, 112, 84, 99, 67, 83, 106, 60, 74, 42];
+const STORE_KEY = "russianSmartTrainer_course_v6";
+const LEGACY_KEY = "russianSmartTrainer_v2";
+const VOICE_PREF_KEY = "russianSmartTrainer_voiceURI_v1";
+const $ = id => document.getElementById(id);
+const cleanStress = s => String(s||"").replace(/[\u0301\u0341]/g,"");
+const F = (form, tag, meaning, note, target) => ({form,tag,meaning,note,target});
+const GUIDE_DATA = {
+"а":{pos:"连词",gender:"不适用（无语法性别）",meaning:"而；可是",grammar:"并列连词，常用来连接两个有对比或不同主语的分句。自身不变格、不变位。与 но 的区别要看上下文：а 常表示对照或转折，но 更突出“但是”。",example:"Я читаю, а он пишет.",translation:"我在读书，而他在写字。",related:[F("а не","对比结构","而不是","常用于纠正或对照：не X, а Y。","а")]},
+"и":{pos:"连词 / 语气用法",gender:"不适用",meaning:"和；还有；也",grammar:"并列连词，连接同等成分或分句；不发生词形变化。重复结构 и…, и… 可表示“既……又……”。",example:"Мама и папа дома.",translation:"妈妈和爸爸都在家。",related:[F("и… и…","并列结构","既……又……","连接两个并列成分，不发生词形变化。","и")]},
+"у":{pos:"前置词",gender:"不适用",meaning:"在……那里；某人有……",grammar:"у 后面通常接第二格（属格）。表示所属时常用结构 у + 属格 + есть：У мамы есть дом. 俄语中表达“某人有某物”常用这种结构。",example:"У мамы есть дом.",translation:"妈妈有一栋房子。",related:[F("мамы","第二格·单数","妈妈的","мама 的属格单数；在 У мамы есть… 中表示“妈妈有……”。","мама"),F("дома","第二格·单数","房子的","дом 的属格单数；注意重音在第一个音节时 дома 也可表示“在家”。","дом")]},
+"мама":{pos:"名词",gender:"阴性",meaning:"妈妈；母亲",grammar:"第一变格名词，-а 结尾，通常为阴性。单数：主格 мама、属格 мамы、与格 маме、宾格 маму、工具格 мамой、前置格 о маме。",example:"Мама дома.",translation:"妈妈在家。",related:[F("мамы","属格单数 / 主格复数","妈妈的 / 妈妈们","单数属格：У мамы…；复数主格：Мамы дома。","мама"),F("маме","与格 / 前置格单数","给妈妈 / 关于妈妈","маме 是与格，也可在 о маме 中作前置格。","мама"),F("маму","宾格单数","妈妈（动作对象）","例如：Я вижу маму. 我看见妈妈。","мама"),F("мамой","工具格单数","和妈妈；由妈妈","例如：Я с мамой. 我跟妈妈在一起。","мама")]},
+"мы":{pos:"人称代词",gender:"第一人称复数；不区分阴阳性",meaning:"我们",grammar:"第一人称复数主格，通常作主语。常见变格：属格/宾格 нас，与格 нам，工具格 нами，前置格 о нас。",example:"Мы учим русский язык.",translation:"我们学习俄语。",related:[F("нас","属格 / 宾格","我们；我们的","мы 的属格或宾格，具体意义由句子决定。","мы"),F("нам","与格","给我们","нам 是与格；о нас 才是前置格结构。","мы"),F("нами","工具格","由我们；和我们","例如：с нами（和我们一起）。","мы")]},
+"ум":{pos:"名词",gender:"阳性",meaning:"智慧；头脑",grammar:"阳性第二变格名词。单数：ум、ума、уму、ум、умом、об уме。通常指智力、理智或思维能力。",example:"У него острый ум.",translation:"他头脑敏锐。",related:[F("ума","属格单数","智慧的；智慧","ум 的属格：нет ума 等结构中使用。","ум"),F("уму","与格单数","给头脑 / 对智慧","ум 的与格形式。","ум"),F("умом","工具格单数","凭智慧；头脑","例如：с умом（明智地）。","ум"),F("об уме","前置格结构","关于智慧","о/об + 前置格。","ум")]},
+"на":{pos:"前置词",gender:"不适用",meaning:"在……上；到……上",grammar:"на 可接第四格（宾格）表示方向/目标：на стол（到桌上）；也可接第六格（前置格）表示位置：на столе（在桌上）。具体格由意义决定。",example:"Книга на столе.",translation:"书在桌子上。",related:[F("на стол","на + 第四格","到桌子上","表示移动方向或放置目标。","на"),F("на столе","на + 第六格","在桌子上","表示静态位置。","на")]},
+"но":{pos:"连词",gender:"不适用",meaning:"但是；然而",grammar:"转折连词，连接意思相反或受限制的分句。自身不变形。与 а 相比，но 通常更明确地表达“但是”。",example:"Я хочу, но не могу.",translation:"我想（这样做），但是我做不到。",related:[F("но всё же","固定搭配","但还是；尽管如此","но 与 всё же 连用，加强让步或转折。","но")]},
+"он":{pos:"人称代词",gender:"第三人称单数·阳性",meaning:"他；它（阳性名词的代称）",grammar:"第三人称单数阳性主格。常见形式：он（主格）、его（属格/宾格）、ему（与格）、им（工具格）、о нём（前置格）。指代阳性名词时也可译为“它”。",example:"Он читает книгу.",translation:"他在读书。",related:[F("его","属格 / 宾格","他的；他（动作对象）","он 的属格或宾格形式。","он"),F("ему","与格","给他；对他","он 的与格。","он"),F("им","工具格","由他；和他","он 的工具格。","он"),F("о нём","前置格结构","关于他","о + 前置格。","он")]},
+"папа":{pos:"名词",gender:"阳性（以 -а 结尾，第一变格）",meaning:"爸爸；父亲",grammar:"指男性的阳性名词，虽然以 -а 结尾，却按第一变格变化。单数：папа、папы、папе、папу、папой、о папе。",example:"Папа работает.",translation:"爸爸在工作。",related:[F("папы","属格单数 / 主格复数","爸爸的 / 爸爸们","形式与阴性 мама 的变化相似，但 папа 的语法性别是阳性。","папа"),F("папе","与格 / 前置格单数","给爸爸 / 关于爸爸","例如：Я помог папе. 我帮助了爸爸。","папа"),F("папу","宾格单数","爸爸（动作对象）","例如：Я вижу папу. 我看见爸爸。","папа"),F("папой","工具格单数","和爸爸；由爸爸","例如：с папой（和爸爸一起）。","папа")]},
+"по":{pos:"前置词",gender:"不适用",meaning:"沿着；按照；每；在……之后（依语境）",grammar:"по 的支配格依固定搭配和意义而变化。表示沿着某处移动时常接与格：по улице（沿着街道）；也可见 по-русски（用俄语）等副词性结构。",example:"Мы идём по улице.",translation:"我们沿着街道走。",related:[F("по улице","по + 与格","沿着街道","улица 的与格形式为 улице。","по"),F("по-русски","副词性表达","用俄语；俄语地","по-русски 是固定副词表达。","по")]},
+"бом":{pos:"拟声词 / 感叹式声音",gender:"通常不标语法性别",meaning:"钟声或低沉撞击声的拟声",grammar:"拟声用法，模仿钟声或低沉撞击声；在句中可独立使用，通常不作常规名词变格。若教材将它作为名词使用，应按具体上下文判断。",example:"Бом! — ударил колокол.",translation:"“咚！”钟敲响了。",related:[F("бом-бом","重复拟声","咚咚声","重复音节表示连续或反复的声音。","бом")]},
+"бум":{pos:"名词",gender:"阳性",meaning:"热潮；繁荣；突然兴起",grammar:"阳性第二变格名词。单数形式：бум、бума、буму、бум、бумом、о буме。也可在特定语境中表示“砰”的声音。",example:"В городе строительный бум.",translation:"这座城市出现了建筑热潮。",related:[F("бума","属格单数","热潮的；热潮","бум 的属格形式。","бум"),F("буму","与格单数","热潮（与格）","бум 的与格形式。","бум"),F("бумом","工具格单数","以热潮的方式 / 热潮","бум 的工具格形式。","бум"),F("о буме","前置格结构","关于热潮","о + 前置格。","бум")]},
+"бон":{pos:"名词（专业术语）",gender:"阳性",meaning:"流送木材用的栏木浮栅",grammar:"阳性第二变格名词，属于较少见的专业词。单数可按 бон、бона、бону、боном、о боне 变化。",example:"Бон удерживает брёвна.",translation:"浮栅拦住了原木。",related:[F("бона","属格单数","浮栅的","бон 的属格形式。","бон"),F("бону","与格单数","浮栅（与格）","бон 的与格形式。","бон"),F("боном","工具格单数","用浮栅 / 浮栅","бон 的工具格形式。","бон"),F("о боне","前置格结构","关于浮栅","о + 前置格。","бон")]},
+"вы":{pos:"人称代词",gender:"第二人称复数；也可礼貌称呼单数",meaning:"你们；您",grammar:"第二人称复数主格；对一人表示尊敬时也用 вы。常见形式：вы、вас（属格/宾格）、вам（与格）、вами（工具格）、о вас（前置格）。礼貌用法书写时可将 Вы 大写。",example:"Вы говорите по-русски?",translation:"您会说俄语吗？",related:[F("вас","属格 / 宾格","你们；您","вы 的属格或宾格。","вы"),F("вам","与格","给你们；给您","вы 的与格。","вы"),F("вами","工具格","和你们；和您","вы 的工具格。","вы"),F("о вас","前置格结构","关于你们 / 您","о + 前置格。","вы")]},
+"вон":{pos:"指示副词 / 语气词",gender:"不适用",meaning:"那边；瞧；就是那儿",grammar:"用于指向较远处的人或物，常放在名词或地点前后：вон дом（瞧那栋房子）、вон там（就在那边）。不变形。",example:"Вон мой дом.",translation:"瞧，那就是我的家。",related:[F("вон там","固定组合","就在那边","вон 加 там，强调远处的位置。","вон"),F("вот","近指语气词","这就是；看这里","вот 通常近指，вон 通常远指。","вот")]},
+"ты":{pos:"人称代词",gender:"第二人称单数；不区分性别",meaning:"你",grammar:"第二人称单数主格，通常用于熟人、朋友、家人或同龄人。常见形式：ты、тебя（属格/宾格）、тебе（与格/前置格搭配）、тобой（工具格）、о тебе（前置格）。",example:"Ты дома?",translation:"你在家吗？",related:[F("тебя","属格 / 宾格","你的；你（动作对象）","ты 的属格或宾格。","ты"),F("тебе","与格","给你；对你","ты 的与格形式。","ты"),F("тобой","工具格","和你；由你","ты 的工具格。","ты"),F("о тебе","前置格结构","关于你","о + 前置格。","ты")]},
+"та":{pos:"指示代词",gender:"阴性·单数主格",meaning:"那；那个（阴性）",grammar:"тот（那个）的阴性单数主格形式，常修饰阴性名词：та книга（那本书）。宾格常用 ту；属格、与格和前置格常见 той；工具格 той/тою。",example:"Та книга интересная.",translation:"那本书很有意思。",related:[F("тот","阳性主格","那个（阳性）","тот / та / то / те 是同一指示代词的性数形式。","тот"),F("ту","阴性宾格","那个（阴性宾格）","та 的阴性宾格形式。","та"),F("той","阴性属格 / 与格 / 工具格 / 前置格","那个（阴性变格形式）","具体格由句子中的支配关系决定。","та"),F("то","中性主格 / 宾格","那个（中性）","тот 的中性形式。","тот")]},
+"то":{pos:"指示代词",gender:"中性·单数主格 / 宾格",meaning:"那；那个（中性）",grammar:"тот 的中性形式，修饰中性名词或代指中性事物。常见变格：то、того、тому、тем、о том。也可用于 то, что…（……的事情/那个……）。",example:"То окно открыто.",translation:"那扇窗户开着。",related:[F("тот","阳性主格","那个（阳性）","тот / та / то / те 的阳性形式。","тот"),F("та","阴性主格","那个（阴性）","тот 的阴性形式。","тот"),F("того","属格 / 宾格阳性或属格中性","那个的；那个（宾格）","тот/то 的相关变格形式，须看句法位置。","тот"),F("тому","与格阳性或中性","给那个；对那个","тот/то 的与格形式。","тот"),F("том","前置格阳性或中性","关于那个；在那个……里","例如：в том доме（在那栋房子里）。","тот")]},
+"там":{pos:"地点副词",gender:"不适用",meaning:"在那里；到那边（依动词）",grammar:"不变副词，表示远离说话者的地点。常与 где?（在哪里）相对：там（在那里）。方向通常用 туда，来源用 оттуда。",example:"Мама там.",translation:"妈妈在那里。",related:[F("туда","方向副词","到那里去","表示朝向某处的方向。","туда"),F("оттуда","来源副词","从那里","表示从某处出发或来源。","оттуда"),F("здесь","近指地点副词","在这里","与 там 的远指意义相对。","здесь")]},
+"тут":{pos:"地点副词",gender:"不适用",meaning:"在这里；就在此处",grammar:"不变副词，表示靠近说话者的地点；语气上常比 здесь 更口语。方向可用 сюда，来源可用 отсюда。",example:"Я тут.",translation:"我在这里。",related:[F("сюда","方向副词","到这里来","表示朝向说话者所在位置。","сюда"),F("отсюда","来源副词","从这里","表示从当前位置出发。","отсюда"),F("там","远指地点副词","在那里","与 тут 形成近指 / 远指对照。","тут")]},
+"том":{pos:"名词；也可能是代词词形",gender:"名词用法为阳性",meaning:"卷；册（书籍的一卷）",grammar:"作“卷、册”时是阳性第二变格名词：том、тома、тому、том、томом、о томе。注意 том 也可能是指示代词 тот 的阳性/中性前置格形式（例如 в том доме），需看上下文。",example:"Я читаю первый том.",translation:"我正在读第一卷。",related:[F("тома","属格单数 / 主格复数","一卷的；几卷","作为名词 том 的变格形式。","том"),F("тому","与格单数","给这一卷 / 对这一卷","名词 том 的与格。","том"),F("томом","工具格单数","用这一卷 / 这一卷","名词 том 的工具格。","том"),F("о томе","前置格结构","关于这一卷","名词 том 的前置格；不要与代词 о том 混淆。","том"),F("тот","指示代词原形","那个","在 в том доме 中，том 是 тот 的前置格形式。","том")]},
+"тон":{pos:"名词",gender:"阳性",meaning:"音；调；语气",grammar:"阳性第二变格名词。单数：тон、тона、тону、тон、тоном、о тоне。可指声音高低、色调，也可指说话语气。",example:"У него спокойный тон.",translation:"他的语气很平静。",related:[F("тона","属格单数 / 主格复数","音调的 / 音调们","тон 的属格单数或主格复数，按上下文判断。","тон"),F("тону","与格单数","音调（与格）","тон 的与格形式。","тон"),F("тоном","工具格单数","以某种语气 / 音调","тон 的工具格形式。","тон"),F("о тоне","前置格结构","关于语气 / 音调","о + 前置格。","тон")]},
+"вот":{pos:"指示语气词 / 副词",gender:"不适用",meaning:"这就是；看；就在这里",grammar:"用于指出眼前的人、物或事实，也常用于引出说明：Вот моя книга. 不变形。与 вон 对比，вот 多为近指。",example:"Вот моя книга.",translation:"这就是我的书。",related:[F("вон","远指语气词","那边；瞧那边","вон 通常指较远的人或物。","вон"),F("вот и всё","固定表达","就这样；这就是全部","用于总结或表示事情结束。","вот")]},
+"да":{pos:"语气词 / 连词",gender:"不适用",meaning:"是；是的；对",grammar:"常用作肯定回答，也可作连词表示补充或强调。自身不变形。注意 да ладно 等口语搭配可能表达惊讶或不相信。",example:"Да, я понимаю.",translation:"是的，我明白。",related:[F("да, конечно","肯定表达","是的，当然","да 与 конечно 连用表示肯定。","да"),F("нет","否定词","不；不是","常与 да 作为肯定 / 否定回答对照。","нет")]},
+"до":{pos:"前置词",gender:"不适用",meaning:"到；至；在……之前；距",grammar:"通常支配第二格（属格），表示时间或空间终点：до дома（到家/到房子）、до вечера（直到晚上）。注意 до дома 中 дома 是 дом 的属格，重音与副词 до́ма 不同。",example:"До дома пять минут.",translation:"到家还有五分钟。",related:[F("до дома","до + 属格","到家 / 到房子","дом 的属格形式 дома；这里重音在第二音节。","до"),F("до вечера","до + 属格","直到晚上","вечер 的属格形式为 вечера。","до")]},
+"дом":{pos:"名词",gender:"阳性",meaning:"房子；家",grammar:"阳性第二变格名词。单数：дом、дома、дому、дом、домом、о доме；复数：дома、домов、домам、дома、домами、домах。注意 домá（复数主格，重音在末尾）与 до́ма（副词“在家”）不同。",example:"Это мой дом.",translation:"这是我的房子。",related:[F("дома́","属格单数 / 复数主格（依重音和语境）","房子的 / 房子们","дом 的属格单数为 дома́；复数主格也写 дома́。与副词 до́ма（在家）重音不同。","дом"),F("дому","与格单数","给房子 / 对房子","дом 的与格形式。","дом"),F("домом","工具格单数","以房子；房子（工具格）","дом 的工具格形式。","дом"),F("доме","前置格单数","在房子里；关于房子","常见于 в доме / о доме。","дом"),F("до́ма","地点副词","在家里","这是不变副词，不是名词的属格；重音在第一个音节。","дома")]},
+"дым":{pos:"名词",gender:"阳性",meaning:"烟；烟雾",grammar:"阳性第二变格名词。单数：дым、дыма、дыму、дым、дымом、о дыме。",example:"Из трубы идёт дым.",translation:"烟从烟囱里冒出来。",related:[F("дыма","属格单数","烟的；没有烟","дым 的属格形式。","дым"),F("дыму","与格单数","烟（与格）","дым 的与格形式。","дым"),F("дымом","工具格单数","被烟；烟（工具格）","дым 的工具格形式。","дым"),F("о дыме","前置格结构","关于烟","о + 前置格。","дым")]},
+"дам":{pos:"动词",gender:"不适用（动词）",meaning:"我将给；我会给",grammar:"动词 дать（给）的第一人称单数简单将来时，完成体。变位：дам、дашь、даст、дадим、дадите、дадут；过去时：дал、дала、дало、дали。",example:"Я дам тебе книгу.",translation:"我会给你一本书。",related:[F("дать","动词原形·完成体","给；交给","дам 是 дать 的第一人称单数简单将来时。","дать"),F("дашь","第二人称单数将来时","你将给","дать 的 ты 形式。","дать"),F("даст","第三人称单数将来时","他 / 她 / 它将给","дать 的 он/она/оно 形式。","дать"),F("дала","过去时阴性单数","她给了","дать 的阴性过去时。","дать"),F("дали","过去时复数","他们 / 她们给了","дать 的复数过去时。","дать")]},
+"иду":{pos:"动词",gender:"不适用（动词）",meaning:"我正在走；我步行去",grammar:"动词 идти（步行、朝一个方向走）的第一人称单数现在时，未完成体。变位：иду、идёшь、идёт、идём、идёте、идут；过去时：шёл、шла、шло、шли。",example:"Я иду домой.",translation:"我正步行回家。",related:[F("идти","动词原形·未完成体","步行；朝一个方向走","иду 是 идти 的第一人称单数现在时。","идти"),F("идёшь","第二人称单数现在时","你正在走","идти 的 ты 形式。","идти"),F("идёт","第三人称单数现在时","他 / 她 / 它正在走","идти 的 он/она/оно 形式。","идти"),F("идём","第一人称复数现在时","我们正在走","идти 的 мы 形式。","идти"),F("шёл","过去时阳性单数","他走了","идти 的不规则过去时阳性形式。","идти"),F("шла","过去时阴性单数","她走了","идти 的不规则过去时阴性形式。","идти")]},
+"два":{pos:"基数词",gender:"阳性 / 中性形式；阴性用 две",meaning:"二；两个",grammar:"два 用于阳性和中性名词前；阴性名词前用 две。计数 2 后名词通常用属格单数：два стола、две книги。常见变格：двух（属格/宾格）、двум（与格）、двумя（工具格）。",example:"У меня два брата.",translation:"我有两个兄弟。",related:[F("две","阴性形式","两个（阴性名词前）","例如：две книги（两本书）。","два"),F("двух","属格 / 宾格形式","两个（变格形式）","два 的属格或宾格形式。","два"),F("двум","与格形式","给两个；对两个","два 的与格形式。","два"),F("двумя","工具格形式","两个（工具格）","два 的工具格形式。","два")]},
+"лом":{pos:"名词",gender:"阳性",meaning:"铁棍；撬棍；废金属（依语境）",grammar:"阳性第二变格名词。单数：лом、лома、лому、лом、ломом、о ломе。也可指废旧金属，需结合语境。",example:"Лом лежит у стены.",translation:"撬棍靠墙放着。",related:[F("лома","属格单数","撬棍的；废金属的","лом 的属格形式。","лом"),F("лому","与格单数","撬棍（与格）","лом 的与格形式。","лом"),F("ломом","工具格单数","用撬棍","лом 的工具格形式。","лом"),F("о ломе","前置格结构","关于撬棍","о + 前置格。","лом")]},
+"мол":{pos:"语气词（口语 / 转述）",gender:"不适用",meaning:"据说；某某人说（转述语气）",grammar:"插入式语气词，用来表示后面的内容是转述某人的话或想法，常带有口语色彩。自身不变形，通常用逗号隔开。",example:"Он, мол, ничего не знает.",translation:"他说嘛，自己什么也不知道。",related:[F("дескать","转述语气词","据说；某人说","与 мол 意义相近，语体也偏口语。","дескать")]},
+"мул":{pos:"名词",gender:"阳性",meaning:"骡；马骡",grammar:"阳性第二变格名词。单数：мул、мула、мулу、мула、мулом、о муле。",example:"Мул несёт груз.",translation:"骡子驮着货物。",related:[F("мула","属格单数 / 宾格单数","骡子的 / 骡子（宾格）","阳性动物名词，宾格有生命时与属格同形。","мул"),F("мулу","与格单数","给骡子","мул 的与格形式。","мул"),F("мулом","工具格单数","用骡子；和骡子","мул 的工具格形式。","мул"),F("о муле","前置格结构","关于骡子","о + 前置格。","мул")]},
+"мыл":{pos:"动词",gender:"过去时阳性单数形式",meaning:"洗了；曾经洗（男性主语）",grammar:"动词 мыть（洗）的过去时阳性单数形式。过去时按主语性别和数变化：мыл（阳性）、мыла（阴性）、мыло（中性）、мыли（复数）。现在时变位：мою、моешь、моет、моем、моете、моют。",example:"Он мыл руки.",translation:"他洗了手。",related:[F("мыть","动词原形·未完成体","洗；清洗","мыл 是 мыть 的过去时阳性单数。","мыть"),F("мыла","过去时阴性单数","洗了（女性主语）","例如：Она мыла руки. 她洗了手。","мыть"),F("мыло","过去时中性单数；也可作名词","洗了（中性主语）；肥皂","语境决定词性：оно мыло（它洗了）或 мыло（肥皂）。","мыть"),F("мыли","过去时复数","洗了（复数主语）","例如：Они мыли руки. 他们洗了手。","мыть"),F("мою","第一人称单数现在时","我洗","мыть 的 я 形式。","мыть")]},
+"был":{pos:"动词",gender:"过去时阳性单数形式",meaning:"曾经是；曾在；曾有（依句型）",grammar:"动词 быть（是、在、有）的过去时阳性单数形式。过去时按性数变化：был（阳性）、была（阴性）、было（中性）、были（复数）。现在时系词常省略；将来时：буду、будешь、будет、будем、будете、будут。",example:"Он был дома.",translation:"他当时在家。",related:[F("быть","动词原形·未完成体","是；在；存在","был 是 быть 的过去时阳性单数。","быть"),F("была","过去时阴性单数","曾经是 / 在（女性主语）","例如：Она была дома. 她当时在家。","быть"),F("было","过去时中性单数","曾经是 / 在（中性主语）","例如：Это было интересно. 那很有趣。","быть"),F("были","过去时复数","曾经是 / 在（复数主语）","例如：Мы были дома. 我们当时在家。","быть"),F("буду","第一人称单数将来时","我将会是 / 在","быть 的将来时 я 形式。","быть")]},
+"алло":{pos:"感叹词 / 电话用语",gender:"不适用",meaning:"喂；你好（接电话时）",grammar:"电话交谈中用于接通或确认对方在线的感叹词。通常不变形，常置于句首。",example:"Алло, вы меня слышите?",translation:"喂，您听得见我吗？",related:[F("алло-алло","重复呼叫","喂喂","重复使用以引起对方注意。","алло")]},
+"лампа":{pos:"名词",gender:"阴性",meaning:"灯；台灯；灯具",grammar:"第一变格阴性名词，-а 结尾。单数：лампа、лампы、лампе、лампу、лампой、о лампе。",example:"Лампа стоит на столе.",translation:"灯放在桌子上。",related:[F("лампы","属格单数 / 主格复数","灯的 / 灯具们","лампа 的属格单数或主格复数。","лампа"),F("лампе","与格 / 前置格单数","给灯 / 在灯上（语境）","лампа 的与格或前置格。","лампа"),F("лампу","宾格单数","灯（动作对象）","例如：Я включил лампу. 我打开了灯。","лампа"),F("лампой","工具格单数","用灯；和灯","лампа 的工具格。","лампа")]},
+"она":{pos:"人称代词",gender:"第三人称单数·阴性",meaning:"她；它（阴性名词的代称）",grammar:"第三人称单数阴性主格。常见形式：она、её（属格/宾格）、ей（与格/工具格常见形式）、ею（工具格变体）、о ней（前置格）。",example:"Она читает.",translation:"她在读书。",related:[F("её","属格 / 宾格","她的；她（动作对象）","она 的属格或宾格形式。","она"),F("ей","与格 / 工具格","给她；由她","она 的与格，也常作工具格形式。","она"),F("ею","工具格变体","由她；和她","она 的工具格形式之一。","она"),F("о ней","前置格结构","关于她","о + 前置格。","она")]},
+"фото":{pos:"名词（缩略词）",gender:"中性",meaning:"照片；相片",grammar:"фотография 的缩略形式，通常作为中性名词使用且不变格：это фото、нет фото、любуюсь фото（口语中也常见）。要表达完整的“照片”也可用 фотография（阴性）。",example:"Это моё фото.",translation:"这是我的照片。",related:[F("фотография","完整形式·名词","照片；摄影作品","фото 是 фотография 的常见缩略形式；фотография 为阴性第一变格。","фотография"),F("фотографии","属格单数 / 主格复数","照片的 / 照片们","通常是 фотография 的变格形式，需结合上下文。","фотография")]},
+"вода":{pos:"名词",gender:"阴性",meaning:"水",grammar:"第一变格阴性名词。单数：вода、воды、воде、воду、водой、о воде。注意重音通常在第二音节：вода́。",example:"Вода холодная.",translation:"水是凉的。",related:[F("воды","属格单数 / 主格复数","水的 / 水域；水们","вода 的属格单数或复数主格，需结合语境。","вода"),F("воде","与格 / 前置格单数","给水 / 在水中","例如：в воде（在水里）。","вода"),F("воду","宾格单数","水（动作对象）","例如：Я пью воду. 我喝水。","вода"),F("водой","工具格单数","用水；水（工具格）","例如：с водой（和水一起）。","вода")]},
+"это":{pos:"指示代词 / 指示结构",gender:"中性形式；常作指示词",meaning:"这；这是；这个",grammar:"это 是指示代词 этот 的中性主格/宾格形式，也常作不变的指示结构：Это дом.（这是房子）。其他性数形式：этот（阳性）、эта（阴性）、эти（复数）。",example:"Это моя мама.",translation:"这是我妈妈。",related:[F("этот","阳性主格","这个（阳性）","этот / эта / это / эти 是同一指示代词的性数形式。","это"),F("эта","阴性主格","这个（阴性）","修饰阴性名词：эта книга。","это"),F("эти","复数主格","这些","修饰复数名词：эти книги。","это"),F("этого","属格阳性 / 中性；宾格阳性有生命","这个的；这个（宾格）","этот/это 的常见变格形式。","это"),F("этому","与格阳性 / 中性","给这个；对这个","этот/это 的与格形式。","это"),F("об этом","前置格结构","关于这个","о/об + 前置格。","это")]},
+"луна":{pos:"名词",gender:"阴性",meaning:"月亮；月球",grammar:"第一变格阴性名词。单数：луна、луны、луне、луну、луной、о луне。重音在末尾：луна́。",example:"Луна светит ночью.",translation:"月亮在夜晚发光。",related:[F("луны","属格单数 / 主格复数","月亮的 / 月亮们","луна 的属格单数或主格复数。","луна"),F("луне","与格 / 前置格单数","给月亮 / 关于月亮","луна 的与格或前置格。","луна"),F("луну","宾格单数","月亮（动作对象）","例如：Я вижу луну. 我看见月亮。","луна"),F("луной","工具格单数","月亮（工具格）","луна 的工具格形式。","луна")]},
+"дома":{pos:"地点副词（本课词义）",gender:"不适用（副词不变格）",meaning:"在家里",grammar:"本课带重音的 до́ма 是地点副词，回答 где?（在哪里），不变格。注意同样拼写的 дома́ 也可能是名词 дом 的属格单数或复数主格，重音和语法功能不同。",example:"Я дома.",translation:"我在家。",related:[F("дом","名词原形·阳性","房子；家","до́ма（在家）是副词；дома́ 还可能是 дом 的属格单数或复数主格。","дом"),F("домой","方向副词","回家；往家里去","дома 表示位置“在家”，домой 表示方向“回家”。","домой"),F("домá","名词变格形式","房子的 / 房子们","重音在末尾时可作 дом 的属格单数或复数主格。","дом")]} 
+};
+let words = [];
+let queue = [], pos = 0, sessionKnown = 0, sessionMissed = 0, current = null, revealed = false, outcomeRecorded = false, initialGuess = null;
+let ruVoice = null, activeUtterance = null, availableRussianVoices = [];
+let activeDetail = null, detailStack = [];
+let activeLesson=1, unlockedLesson=1, roundAdds=new Map();
+const STAT_KEYS=["wrongCount","knownCount","wrongStreak","knownStreak","weight","seenCount"];
+function makeWord(row){return {...row,wrongCount:0,knownCount:0,wrongStreak:0,knownStreak:0,weight:1,seenCount:0};}
+function applyStats(target,source){
+ for(const k of STAT_KEYS){if(typeof source[k]==="number"&&Number.isFinite(source[k]))target[k]=k==="weight"?Math.max(.35,Math.min(12,source[k])):Math.max(0,Math.floor(source[k]));}
+ if(!target.seenCount)target.seenCount=target.wrongCount+target.knownCount;
+ if(typeof source.lastRemembered==="boolean")target.lastRemembered=source.lastRemembered;
+}
+function lessonWords(n){return words.filter(w=>w.lesson===n);}
+function allSeen(n){return lessonWords(n).every(w=>w.seenCount>0);}
+function weak(w){return w.seenCount>0&&(w.lastRemembered===false||w.wrongStreak>0||w.weight>1);}
+function maxAllowed(){let n=1;while(n<15&&allSeen(n))n++;return n;}
+function restoreState(data,legacy=false){
+ if(!data||!Array.isArray(data.words))throw Error("不是有效的学习记录备份。");
+ const base=COURSE_DATA.map(makeWord);
+ let matched=0;
+ if(legacy){
+  for(const w of base.filter(x=>x.lesson===1)){
+   const candidates=data.words.filter(x=>x&&typeof x.ru==="string"&&norm(x.ru)===norm(w.ru));
+   if(candidates.length===1){applyStats(w,candidates[0]);matched++;}
+  }
+ }else{
+  const byId=new Map(data.words.filter(x=>x&&typeof x.id==="string").map(x=>[x.id,x]));
+  for(const w of base){const old=byId.get(w.id);if(old&&norm(old.ru)===norm(w.ru)&&old.zh===w.zh){applyStats(w,old);matched++;}}
+  if(!matched)throw Error("备份与当前固定教材不匹配。");
+ }
+ words=base;
+ unlockedLesson=legacy?1:Math.max(1,Math.min(maxAllowed(),Math.floor(Number(data.unlockedLesson)||1)));
+ activeLesson=legacy?1:Math.max(1,Math.min(unlockedLesson,Math.floor(Number(data.activeLesson)||unlockedLesson)));
+ return matched;
+}
+function loadState(){
+ words=COURSE_DATA.map(makeWord);
+ try{const raw=localStorage.getItem(STORE_KEY);if(raw){restoreState(JSON.parse(raw));return;}
+ const old=localStorage.getItem(LEGACY_KEY);if(old){const n=restoreState(JSON.parse(old),true);$("storageStatus").textContent=`已尝试迁移旧版第1课的 ${n} 条匹配记录。`;}}
+ catch(e){$("storageStatus").textContent="无法读取之前的学习记录；可用备份恢复。";}
+ saveState();
+}
+function snapshot(){return {version:6,unlockedLesson,activeLesson,words,updatedAt:Date.now()};}
+function saveState(){try{localStorage.setItem(STORE_KEY,JSON.stringify(snapshot()));}catch(e){$("storageStatus").textContent="本机存储不可用，请及时备份学习记录。";}}
+function norm(s){return cleanStress(s).normalize("NFC").toLowerCase().replace(/\s+/g," ").trim();}
+function searchNorm(s){return norm(s).replace(/ё/g,"е");}
+function genericGuide(w){
+ const labels={"名":"名词","代":"代词","副":"副词","连":"连词","前":"介词","数":"数词","语气":"语气词","语":"语气词","感":"感叹词","叹":"感叹词","插":"插入语","命":"命令式","未":"未完成体动词","完":"完成体动词","复":"复数形式","阳":"阳性","阴":"阴性","中":"中性","不变":"不变格"};
+ const markText=[...(`${w.ru} ${w.zh}`).matchAll(/\[([^\]]+)\]/g)].flatMap(m=>m[1].split(/[，,及、]/)).map(x=>x.trim());
+ const gender=[...new Set(markText.filter(x=>["阳","阴","中"].includes(x)).map(x=>labels[x]))].join(" / ")||"教材未标注";
+ const pos=[...new Set(markText.filter(x=>labels[x]&&!['阳','阴','中'].includes(x)).map(x=>labels[x]))].join(" / ")||(w.section!=="单词"?w.section:"教材未标注词性");
+ const related=[];
+ for(const part of w.ru.split(/\/+/).slice(1)){
+  const form=part.replace(/\[[^\]]*\]/g,"").trim();if(form)related.push(F(form,"教材并列词形",w.zh,"教材在同一行给出的词形或体对应形式。"));
+ }
+ for(const m of w.ru.matchAll(/[（(]([^）)]+)[）)]/g)){
+  for(const f of m[1].split(/[,，]/)){
+   const form=f.trim();if(/^[А-Яа-яЁё\u0301]+$/u.test(form)&&form!=="я")related.push(F(form,"教材括注词形",w.zh,"教材括注形式；具体语法功能需结合上下文。"));
+  }
+ }
+ return {pos,gender,meaning:w.zh,grammar:`教材第${w.lesson}课 · ${w.section}。\n${w.zh}\n未标注的性别、变格或变位不作猜测。此处仅保留教材提供的信息。`,example:"",translation:"教材未提供该词的例句。",related};
+}
+function getGuide(w){return (w&&w.lesson===1&&GUIDE_DATA[norm(w.ru)])||genericGuide(w);}
+function openWordDetail(w, reset=true){
+ if(!w)return;
+ if(reset)detailStack=[];
+ activeDetail={kind:"word",wordId:w.id};
+ renderDetail();
+ $("detailPanel").classList.remove("hidden");
+ setTimeout(()=>$ ("detailPanel").scrollIntoView({behavior:"smooth",block:"start"}),20);
+}
+function openRelatedDetail(parent, rel){
+ if(activeDetail)detailStack.push(activeDetail);
+ activeDetail={kind:"form",parentId:parent.id,rel};
+ renderDetail();
+ $("detailPanel").classList.remove("hidden");
+ $("detailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function detailBack(){
+ if(detailStack.length){activeDetail=detailStack.pop();renderDetail();}
+ else{$("detailPanel").classList.add("hidden");activeDetail=null;}
+}
+function renderDetail(){
+ if(!activeDetail)return;
+ const w=words.find(x=>x.id===(activeDetail.kind==="word"?activeDetail.wordId:activeDetail.parentId));
+ if(!w){$("detailPanel").classList.add("hidden");return;}
+ const base=getGuide(w);
+ let title=w.ru,meaning=w.zh||base.meaning,pos=base.pos||"词条",gender=base.gender||"未标注",grammar=base.grammar||"暂无语法说明",example=base.example,translation=base.translation,related=base.related||[],isForm=false,isLinked=false;
+ if(activeDetail.kind==="form"){
+  isForm=true;const r=activeDetail.rel;const root=r.target||w.ru;
+  title=r.form;meaning=r.meaning||"相关词形";pos=r.tag||"相关词形";gender=r.gender||"由原形及上下文决定";
+  grammar=(r.note||"这是相关词形。")+`\n\n所属词条：${root}。当前链接来自 ${w.ru}（${base.meaning||w.zh}）。`;
+  example=r.example||`Форма «${r.form}» встречается в русском языке.`;
+  translation=r.translation||`形式“${r.form}”会出现在俄语中。`;
+  const rootMeaning=root===w.ru?(base.meaning||w.zh):(root===r.form?(r.meaning||"相关词汇"):`词典原形：${root}`);
+  related=[F(root,"词典原形",rootMeaning,r.note||`返回或打开原形 ${root}。`,root)];
+ }else if(activeDetail.kind==="linked"){
+  isLinked=true;const r=activeDetail.rel;title=activeDetail.lemma;meaning=r.meaning||"相关词汇";pos=r.tag||"相关词汇";gender="请结合该词的完整词典条目判断";
+  grammar=(r.note||"这是从相关词形链接打开的词条。")+`\n\n关联来源：${w.ru}。该词不在本课初始词表中，因此这里只显示链接所提供的解释。`;
+  example=`Это слово «${title}».`;translation=`这是“${title}”这个词。`;
+  related=[F(w.ru,"返回来源词条",base.meaning||w.zh,`返回 ${w.ru} 的词卡。`,w.ru)];
+ }
+ $("detailKind").textContent=isLinked?"相关单词卡":(isForm?"相关词形卡":"单词解释卡");
+ $("detailTitle").textContent=title;
+ $("detailMeaning").textContent=meaning;
+ $("detailGrammar").textContent=grammar;
+ $("detailExampleRu").textContent=example||"暂无教材例句";
+ $("exampleSpeak").disabled=!example;
+ $("detailExampleZh").textContent=translation||"暂无中文例句翻译。";
+ const tags=$("detailTags");tags.replaceChildren();
+ [pos,gender].filter(Boolean).forEach(t=>{const span=document.createElement("span");span.className="pill";span.textContent=t;tags.append(span);});
+ const holder=$("detailRelated");holder.replaceChildren();
+ if(related.length){
+  related.forEach((r,i)=>{
+   const b=document.createElement("button");b.className="detail-link";b.type="button";
+   b.textContent=r.form;
+   const small=document.createElement("small");small.textContent=r.tag||r.meaning||"打开解释";b.append(small);
+   b.addEventListener("click",()=>{
+    if(!isForm&&!isLinked&&r.target&&norm(r.target)===norm(r.form)&&norm(r.target)!==norm(w.ru)){
+     const targetWord=words.find(x=>x.lesson<=activeLesson&&norm(x.ru)===norm(r.target));
+     detailStack.push(activeDetail);
+     if(targetWord)activeDetail={kind:"word",wordId:targetWord.id};
+     else activeDetail={kind:"linked",parentId:w.id,lemma:r.form,rel:r};
+     renderDetail();
+    }else if(isForm && r.tag==="词典原形"){
+     const targetWord=words.find(x=>x.lesson<=activeLesson&&norm(x.ru)===norm(r.form));
+     detailStack.push(activeDetail);
+     if(targetWord)activeDetail={kind:"word",wordId:targetWord.id};
+     else activeDetail={kind:"linked",parentId:w.id,lemma:r.form,rel:r};
+     renderDetail();
+    }else if(isLinked && r.tag==="返回来源词条"){
+     detailStack.push(activeDetail);activeDetail={kind:"word",wordId:w.id};renderDetail();
+    }else openRelatedDetail(w,r);
+   });holder.append(b);
+  });
+ }else{
+  const empty=document.createElement("span");empty.className="small";empty.textContent="教材或本地语法卡没有提供更多词形。";holder.append(empty);
+ }
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function avoidAdjacent(items){
+ const pool=[...items],out=[];
+ while(pool.length){
+  let options=pool.map((x,i)=>({x,i})).filter(o=>!out.length||o.x.id!==out[out.length-1].id);
+  if(!options.length)options=pool.map((x,i)=>({x,i}));
+  const pick=options[Math.floor(Math.random()*options.length)];
+  out.push(pool.splice(pick.i,1)[0]);
+ }
+ return out;
+}
+function buildQueue(){
+ const own=lessonWords(activeLesson).filter(w=>activeLesson===unlockedLesson||w.seenCount>0);
+ const old=words.filter(w=>w.lesson<activeLesson&&weak(w));
+ const base=[...own,...old].map(w=>({id:w.id,extra:false}));
+ const extras=[];
+ for(const w of [...own,...old]){const n=Math.min(3,Math.floor(Math.max(0,w.weight-1)/1.45));for(let i=0;i<n;i++)extras.push({id:w.id,extra:true});}
+ return avoidAdjacent(shuffle([...base,...extras]));
+}
+function renderLessonProgress(){
+ $("unlockedText").textContent=`已解锁 ${unlockedLesson} / 15 课`;
+ const grid=$("lessonGrid");grid.replaceChildren();
+ for(let n=1;n<=15;n++){
+  const set=lessonWords(n),seen=set.filter(w=>w.seenCount>0).length;
+  const b=document.createElement("button");b.type="button";b.className="lesson-btn"+(n===activeLesson?" active":"")+(seen===set.length?" complete":"");b.disabled=n>unlockedLesson;
+  const title=document.createElement("strong");title.textContent=`第${n}课`;const sub=document.createElement("small");sub.textContent=b.disabled?`🔒 ${set.length}词`:`${seen}/${set.length} 已学`;b.append(title,sub);
+  b.addEventListener("click",()=>{if(n<=unlockedLesson&&n!==activeLesson){activeLesson=n;saveState();startRound();}});grid.append(b);
+ }
+ const own=lessonWords(activeLesson),seen=own.filter(w=>w.seenCount>0).length,old=words.filter(w=>w.lesson<activeLesson&&weak(w)).length;
+ $("lessonStatus").textContent=`第${activeLesson}课：${seen}/${own.length} 条已完成首次测试 · ${old} 条前课弱项待复习。${activeLesson===unlockedLesson&&!allSeen(activeLesson)?"完成本课全部首次测试后可解锁下一课。":""}`;
+ const can=activeLesson<15&&(activeLesson<unlockedLesson||allSeen(activeLesson));
+ for(const id of ["nextLesson","doneNext"]){$(id).disabled=!can;$(id).textContent=activeLesson===15?"已到最后一课":`进入第${activeLesson+1}课`;}
+}
+function goNextLesson(){if(activeLesson>=15||!(activeLesson<unlockedLesson||allSeen(activeLesson)))return;activeLesson++;unlockedLesson=Math.max(unlockedLesson,activeLesson);saveState();startRound();}
+function startRound(){
+ stopSpeech();queue=buildQueue();roundAdds=new Map();pos=0;sessionKnown=0;sessionMissed=0;revealed=false;current=null;
+ $("done").classList.add("hidden");$("game").classList.remove("hidden");
+ $("known").textContent="0";$("missed").textContent="0";
+ $("deckInfo").textContent=`第${activeLesson}课 · ${LESSON_COUNTS[activeLesson-1]} 条`;
+ renderLessonProgress();renderQuestion();
+}
+function getCurrent(){
+ const item=queue[pos];return item?words.find(w=>w.id===item.id):null;
+}
+function renderQuestion(){
+ if(pos>=queue.length){finishRound();return;}
+ $("detailPanel").classList.add("hidden");activeDetail=null;detailStack=[];
+ current=getCurrent();if(!current){pos++;renderQuestion();return;}revealed=false;outcomeRecorded=false;initialGuess=null;
+ const dir=$("direction").value;
+ $("prompt").textContent=dir==="zh-ru"?current.zh:current.ru;
+ $("eyebrow").textContent=`第${current.lesson}课 · ${current.section} · ${current.lesson<activeLesson?"旧词复习":current.seenCount?"本课复习":"本课新词"} · ${dir==="zh-ru"?"请回忆俄语":"请回忆中文"}`;
+ $("answer").classList.add("hidden");$("answerNote").classList.add("hidden");
+ $("judge").classList.remove("hidden");$("audioControls").classList.add("hidden");
+ $("confirmPanel").classList.add("hidden");
+ $("explain").classList.add("hidden");
+ $("feedback").textContent="选择认识或不认识，查看正确答案并听发音。";
+ updateProgress();
+}
+function updateProgress(){
+ $("progressText").textContent=`第 ${Math.min(pos+1,queue.length)} / ${queue.length} 题`;
+ $("bar").style.width=`${Math.min(100,pos/Math.max(1,queue.length)*100)}%`;
+ $("known").textContent=sessionKnown;$("missed").textContent=sessionMissed;
+}
+function voiceKey(v){return v ? (v.voiceURI || `${v.name}|${v.lang}`) : "";}
+function populateVoiceOptions(){
+ if(!("speechSynthesis" in window)){
+  $("voiceSelect").innerHTML='<option value="">浏览器不支持语音合成</option>';
+  $("voiceDescription").textContent="请使用最新版 iOS Safari 或其他支持语音合成的浏览器。";
+  return;
+ }
+ const all=speechSynthesis.getVoices()||[];
+ availableRussianVoices=all.filter(v=>/^ru([-_]|$)/i.test(v.lang||""));
+ // Prefer local system voices in the list, but keep every Russian voice available (including online natural voices).
+ availableRussianVoices.sort((a,b)=>Number(!!b.localService)-Number(!!a.localService));
+ const select=$("voiceSelect");
+ const saved=(()=>{try{return localStorage.getItem(VOICE_PREF_KEY)||"";}catch(e){return "";}})();
+ const currentlySelected=select.value||saved;
+ select.replaceChildren();
+ if(!availableRussianVoices.length){
+  const option=document.createElement("option");option.value="";option.textContent="尚未读取到俄语语音";select.append(option);
+  ruVoice=null;
+  $("voiceDescription").textContent="暂未读取到俄语声音。请先在 iPhone 设置中下载俄语语音，再返回本页面点击“试听所选声音”。";
+  return;
+ }
+ availableRussianVoices.forEach((voice,index)=>{
+  const option=document.createElement("option");
+  option.value=voiceKey(voice);
+  const kind=voice.localService?"设备语音":"系统提供";
+  option.textContent=`${voice.name} — ${voice.lang}（${kind}）`;
+  option.dataset.index=String(index);
+  select.append(option);
+ });
+ let chosen=availableRussianVoices.find(v=>voiceKey(v)===currentlySelected);
+ if(!chosen)chosen=availableRussianVoices.find(v=>v.localService)||availableRussianVoices[0];
+ ruVoice=chosen;
+ select.value=voiceKey(chosen);
+ try{localStorage.setItem(VOICE_PREF_KEY,voiceKey(chosen));}catch(e){}
+ $("voiceDescription").textContent=`当前使用：${chosen.name}（${chosen.lang}，${chosen.localService?"设备语音":"系统提供"}）。切换后，单词、例句和语法卡朗读都会一起切换。`;
+}
+function findVoice(){
+ if(!("speechSynthesis" in window))return null;
+ const selected=$("voiceSelect") ? $("voiceSelect").value : "";
+ const voices=speechSynthesis.getVoices()||[];
+ availableRussianVoices=voices.filter(v=>/^ru([-_]|$)/i.test(v.lang||""));
+ ruVoice=availableRussianVoices.find(v=>voiceKey(v)===selected)||ruVoice||availableRussianVoices.find(v=>v.localService)||availableRussianVoices[0]||null;
+ return ruVoice;
+}
+function stopSpeech(){
+ if(!("speechSynthesis" in window))return;
+ const old=activeUtterance;
+ activeUtterance=null;
+ if(old)old.__cancelledByApp=true;
+ speechSynthesis.cancel();
+}
+if("speechSynthesis" in window){
+ populateVoiceOptions();
+ // Edge may populate Windows and online voices asynchronously.
+ speechSynthesis.onvoiceschanged=populateVoiceOptions;
+}
+function speakRussianText(text,rate=.9,statusTarget=null){
+ if(!("speechSynthesis" in window)){
+  if(statusTarget)statusTarget.textContent="此浏览器不支持语音朗读。";
+  return;
+ }
+ const spoken=String(text||"").trim();
+ if(!spoken){if(statusTarget)statusTarget.textContent="没有可朗读的俄语文本。";return;}
+ // Ignore the expected 'interrupted' error from an utterance that we intentionally replace.
+ stopSpeech();
+ const voice=findVoice();
+ const u=new SpeechSynthesisUtterance(cleanStress(spoken));
+ u.lang=voice&&voice.lang?voice.lang:"ru-RU";u.rate=rate;u.pitch=1;u.volume=1;
+ if(voice)u.voice=voice;
+ activeUtterance=u;
+ u.onstart=()=>{
+  if(activeUtterance!==u)return;
+  if(statusTarget)statusTarget.textContent=`正在使用${voice?voice.name+"（"+voice.lang+"）":"ru-RU 默认语音"}朗读……`;
+ };
+ u.onend=()=>{
+  if(activeUtterance!==u)return;
+  activeUtterance=null;
+  if(statusTarget)statusTarget.textContent="朗读完成。";
+ };
+ u.onerror=(event)=>{
+  if(activeUtterance!==u||u.__cancelledByApp)return;
+  activeUtterance=null;
+  if(statusTarget)statusTarget.textContent=`语音播放失败（${event.error||"未知错误"}）。请重新检测语音或检查 Edge 音量。`;
+ };
+ speechSynthesis.resume();
+ speechSynthesis.speak(u);
+}
+function speak(rate=.88){
+ if(!current)return;
+ speakRussianText(current.ru.replace(/\[[^\]]*\]/g,"").replace(/[（(][^）)]*[）)]/g,"").replace(/\/+/g,"，").trim(),rate,$("feedback"));
+ $("feedback").textContent=rate<.8?"正在慢速朗读俄语……":"正在朗读俄语……";
+}
+function insertReviewCopies(id,count){
+ const used=roundAdds.get(id)||0;count=Math.max(0,Math.min(count,3-used));roundAdds.set(id,used+count);
+ for(let n=0;n<count;n++){
+  const min=Math.min(queue.length,pos+3);
+  const max=Math.min(queue.length,pos+7);
+  const at=max>min?min+Math.floor(Math.random()*(max-min+1)):queue.length;
+  queue.splice(at,0,{id,extra:true});
+ }
+}
+function reducePendingCopies(id,removeAll){
+ let removed=0;
+ for(let i=pos+1;i<queue.length;i++){
+  if(queue[i].id===id&&queue[i].extra&&(removeAll||removed<1)){
+   queue.splice(i,1);removed++;i--;
+  }
+ }
+}
+function mark(remembered){
+ if(revealed||!current)return;
+ revealed=true;
+ initialGuess=remembered;
+ const w=current;
+ const dir=$("direction").value;
+ $("answer").textContent=dir==="zh-ru"?w.ru:w.zh;
+ $("answer").classList.remove("hidden");$("answerNote").classList.remove("hidden");
+ $("answerNote").textContent="正确答案已显示。请看清答案、听一遍发音，再确认自己现在是否记住。";
+ $("audioControls").classList.remove("hidden");
+ $("confirmPanel").classList.remove("hidden");
+ $("confirmContext").textContent=`你刚才的初步选择是「${remembered?"我认为认识":"我不确定"}」。这一步不会计入成绩；看过正确答案后，请重新判断。`;
+ $("explain").classList.remove("hidden");
+ $("feedback").textContent="正在显示正确答案并播放俄语发音；听完后请再次确认。";
+ updateProgress();speak(.88);
+}
+function confirmOutcome(remembered){
+ if(!revealed||outcomeRecorded||!current)return;
+ outcomeRecorded=true;
+ const w=current;
+ w.seenCount=(w.seenCount||0)+1;
+ w.lastRemembered=remembered;
+ if(remembered){
+  sessionKnown++;w.knownCount=(w.knownCount||0)+1;
+  w.knownStreak=(w.knownStreak||0)+1;w.wrongStreak=0;
+  w.weight=Math.max(.35,(w.weight||1)*.62);
+  reducePendingCopies(w.id,w.knownStreak>=2);
+ }else{
+  sessionMissed++;w.wrongCount=(w.wrongCount||0)+1;
+  w.wrongStreak=(w.wrongStreak||0)+1;w.knownStreak=0;
+  w.weight=Math.min(12,(w.weight||1)*1.75+.8);
+  const add=Math.min(4,Math.ceil(w.wrongStreak/2));
+  insertReviewCopies(w.id,add);
+ }
+ saveState();renderLessonProgress();
+ $("confirmPanel").classList.add("hidden");
+ $("feedback").textContent=remembered
+  ?"已记录：你现在记住了。系统已降低这个单词的复习权重。"
+  :"已记录：你还没记住。系统会提高这个单词之后的出现频率。";
+ updateProgress();
+ nextQuestion();
+}
+function nextQuestion(){
+ if("speechSynthesis" in window)stopSpeech();
+ pos++;renderQuestion();
+}
+function finishRound(){
+ $("detailPanel").classList.add("hidden");activeDetail=null;detailStack=[];
+ if("speechSynthesis" in window)stopSpeech();
+ $("game").classList.add("hidden");$("done").classList.remove("hidden");
+ $("finalKnown").textContent=sessionKnown;$("finalMissed").textContent=sessionMissed;
+ $("finishNote").textContent=`第${activeLesson}课本轮共完成 ${queue.length} 次练习（含旧词和加练）。${allSeen(activeLesson)?"本课所有词已完成首次测试，可以继续下一课或再练本课。":"仍有未测试的本课词条。"}`;
+ $("bar").style.width="100%";$("progressText").textContent="本轮完成";renderLessonProgress();
+}
+$("exportBtn").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="俄语15课学习记录.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!confirm("用备份恢复匹配的学习记录？固定教材不会改变。旧版备份仅迁移第1课匹配词条。"))return;
+ const count=restoreState(data,data.version!==6);saveState();startRound();$("storageStatus").textContent=`已恢复 ${count} 条匹配记录。`;
+ }catch(err){$("storageStatus").textContent="恢复失败："+err.message;}finally{e.target.value="";}
+});
+$("nextLesson").addEventListener("click",goNextLesson);$("doneNext").addEventListener("click",goNextLesson);$("restartLesson").addEventListener("click",startRound);
+$("yes").addEventListener("click",()=>mark(true));
+$("no").addEventListener("click",()=>mark(false));
+$("confirmYes").addEventListener("click",()=>confirmOutcome(true));
+$("confirmNo").addEventListener("click",()=>confirmOutcome(false));
+$("voiceSelect").addEventListener("change",()=>{
+ const chosen=availableRussianVoices.find(v=>voiceKey(v)===$("voiceSelect").value)||null;
+ ruVoice=chosen;
+ try{localStorage.setItem(VOICE_PREF_KEY,voiceKey(chosen));}catch(e){}
+ $("voiceDescription").textContent=chosen
+  ?`当前使用：${chosen.name}（${chosen.lang}，${chosen.localService?"设备语音":"系统提供"}）。切换后，单词、例句和语法卡朗读都会一起切换。`
+  :"未选择俄语语音。";
+ stopSpeech();
+});
+$("previewVoice").addEventListener("click",()=>{
+ populateVoiceOptions();
+ speakRussianText("Здравствуйте! Это проверка выбранного русского голоса. Мама дома.",.9,$("voiceDescription"));
+});
+$("speak").addEventListener("click",()=>speak(.88));
+$("slow").addEventListener("click",()=>speak(.62));
+$("restart").addEventListener("click",startRound);
+$("direction").addEventListener("change",startRound);
+$("explain").addEventListener("click",()=>openWordDetail(current));
+$("detailBack").addEventListener("click",detailBack);
+$("exampleSpeak").addEventListener("click",()=>{
+  $("exampleAudioStatus").textContent="正在播放俄语例句……";
+  speakRussianText($("detailExampleRu").textContent,.88,$("exampleAudioStatus"));
+ });
+
+
+loadState();
+startRound();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
